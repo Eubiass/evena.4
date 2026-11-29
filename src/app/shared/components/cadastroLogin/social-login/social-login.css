@@ -58,8 +58,7 @@
 
 /* Estilo e Hover do Botão Apple */
 .btn-social.apple:hover {
-  background-color: #222222;
-  border-color: #222222;
+  background-color: #f8f9fa;
+  border-color: #cccccc;
   transform: translateY(-1px);
-  color: #ffffff;
 }
