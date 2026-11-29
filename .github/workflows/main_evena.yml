@@ -43,6 +43,13 @@ jobs:
               </defaultDocument>
               <rewrite>
                 <rules>
+                  <rule name="Dominio oficial EVENA" stopProcessing="true">
+                    <match url="(.*)" />
+                    <conditions>
+                      <add input="{HTTP_HOST}" pattern="^evena-gpbhadgrfyhpgvh2\.southafricanorth-01\.azurewebsites\.net$" />
+                    </conditions>
+                    <action type="Redirect" url="https://evena.online/{R:1}" appendQueryString="true" redirectType="Permanent" />
+                  </rule>
                   <rule name="Angular Routes" stopProcessing="true">
                     <match url=".*" />
                     <conditions logicalGrouping="MatchAll">
