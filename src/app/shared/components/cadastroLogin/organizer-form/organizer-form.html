@@ -91,7 +91,9 @@
       </div>
 
       <div class="grupo-input">
-        <input type="text" formControlName="cnpj" placeholder="CNPJ *" (input)="formatarCnpj($event)">
+        <input type="text" formControlName="cnpj" placeholder="CNPJ *" maxlength="18" (input)="formatarCnpj($event)">
+        @if(form.get('cnpj')?.touched && form.get('cnpj')?.invalid){<small role="alert" style="color:#a51e45">Informe um CNPJ válido (14 caracteres, com dígitos verificadores corretos).</small>}
+        <small>O CNPJ deve pertencer à empresa que você representa. Será consultado antes da aprovação.</small>
       </div>
 
       <div class="grupo-input">

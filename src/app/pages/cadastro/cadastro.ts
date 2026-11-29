@@ -115,6 +115,8 @@ export class Cadastro {
     });
   }
 
+  get podeRecuperarEmpresa():boolean {return !!this.authService.perfilAtual && !this.authService.getSessao();}
+
   cadastroComGoogle(): void {
     this.mensagemErro =
       'O cadastro com Google ainda não está integrado.';

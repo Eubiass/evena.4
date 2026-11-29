@@ -1,3 +1,4 @@
+import {cnpjValido} from '../../../../utils/cnpj';
 import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 
@@ -42,7 +43,7 @@ export class OrganizerForm {
         '', Validators.required ],
 
       cnpj: [
-        '', [ Validators.required, Validators.pattern( /^\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2}$/) ]],
+        '', [ Validators.required, (c:AbstractControl)=>cnpjValido(c.value||'')?null:{cnpjInvalido:true} ]],
 
       ramoEmpresa: [
         '', Validators.required ],
@@ -178,32 +179,10 @@ export class OrganizerForm {
   }
 
   formatarCnpj(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    let valor = input.value.replace(/\D/g, '');
-    valor = valor.substring(0, 14);
-
-    if (valor.length > 12) {
-      valor = valor.replace(
-        /^(\d{2})(\d{3})(\d{3})(\d{4})(\d{0,2}).*/,
-        '$1.$2.$3/$4-$5'
-      );
-    } else if (valor.length > 8) {
-      valor = valor.replace(
-        /^(\d{2})(\d{3})(\d{3})(\d{0,4}).*/,
-        '$1.$2.$3/$4'
-      );
-    } else if (valor.length > 5) {
-      valor = valor.replace(
-        /^(\d{2})(\d{3})(\d{0,3}).*/,
-        '$1.$2.$3'
-      );
-    } else if (valor.length > 2) {
-      valor = valor.replace(
-        /^(\d{2})(\d{0,3}).*/,
-        '$1.$2'
-      );
-    }
-
+    const input=event.target as HTMLInputElement;
+    let valor=input.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,14);
+    const grupos=[valor.slice(0,2),valor.slice(2,5),valor.slice(5,8),valor.slice(8,12),valor.slice(12,14)];
+    valor=grupos[0]+(grupos[1]?'.'+grupos[1]:'')+(grupos[2]?'.'+grupos[2]:'')+(grupos[3]?'/'+grupos[3]:'')+(grupos[4]?'-'+grupos[4]:'');
     this.form.get('cnpj')?.setValue(valor);
   }
 

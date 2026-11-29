@@ -1,0 +1,2 @@
+export function normalizarCnpj(valor:string):string {return valor.trim().toUpperCase().replace(/[.\/-]/g,'');}
+export function cnpjValido(valor:string):boolean {const c=normalizarCnpj(valor);if(!/^[A-Z0-9]{12}[0-9]{2}$/.test(c)||new Set(c).size===1)return false;for(let n=12;n<=13;n++){let soma=0,peso=2;for(let i=n-1;i>=0;i--){soma+=(c.charCodeAt(i)-48)*peso;peso=peso===9?2:peso+1;}const resto=soma%11;if(Number(c[n])!==(resto<2?0:11-resto))return false;}return true;}

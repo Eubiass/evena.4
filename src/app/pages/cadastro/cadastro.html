@@ -33,6 +33,7 @@
         @if (mensagemErro) {
           <div class="mensagem-erro" role="alert">
             {{ mensagemErro }}
+            @if(tipoPerfil==='organizador' && podeRecuperarEmpresa){<a routerLink="/cadastrar-empresa">Continuar cadastro da empresa</a>}
           </div>
         }
 
