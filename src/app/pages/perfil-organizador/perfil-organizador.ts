@@ -61,7 +61,7 @@ export class PerfilOrganizador implements OnInit {
   }
 
   ngOnInit(): void {
-    this.carregarEventos();
+    this.authService.atualizarSessao().subscribe({next:()=>{this.sessao=this.authService.getSessao();this.carregarEventos();},error:()=>this.carregarEventos()});
   }
 
   get perfil() {
@@ -73,6 +73,7 @@ export class PerfilOrganizador implements OnInit {
   }
 
   get usuario(): string {
+    if(this.perfil?.arroba)return this.perfil.arroba.replace(/^@/, '');
     const nome = this.empresa?.nome ?? '';
 
     return nome
@@ -116,7 +117,8 @@ export class PerfilOrganizador implements OnInit {
   }
 
   abrirEvento(evento: Evento): void {
-    const slug = this.criarSlug(evento.titulo);
+    if(evento.statusEvento!=='PUBLICADO' && evento.statusEvento!=='EXPIRADO'){this.editarEvento(evento);return;}
+    const slug = String(evento.id);
 
     this.router.navigate([
       '/detalhes-evento',
@@ -217,6 +219,7 @@ export class PerfilOrganizador implements OnInit {
       return;
     }
 
+    if(!this.empresa?.validada){this.erroEventos='Empresa aguardando validação do CNPJ pela equipe.';this.carregandoEventos=false;this.cdr.markForCheck();return;}
     this.carregandoEventos = true;
 
     this.eventoService

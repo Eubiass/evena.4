@@ -16,6 +16,11 @@ import { CentralAjuda } from './pages/central-ajuda/central-ajuda';
 import { PoliticaDePrivacidade } from './pages/politica-de-privacidade/politica-de-privacidade';
 import { TermosDeUso } from './pages/termos-de-uso/termos-de-uso';
 
+import { Admin } from './pages/admin/admin';
+import { Perfis } from './pages/perfis/perfis';
+import { EmpresaCadastro } from './pages/editar-perfil/empresa';
+import { EditarPerfil } from './pages/editar-perfil/editar-perfil';
+import { adminGuard, perfilGuard } from './guards/admin.guard';
 export const routes: Routes = [
   { path: '', 
     component: Home },
@@ -56,7 +61,7 @@ export const routes: Routes = [
   },
   {
     path: 'editar-perfil-organizador',
-    component: EditarPerfilOrganizador,
+    component: EditarPerfil,
     canActivate: [organizadorAuthGuard]
   },
   {
@@ -85,5 +90,10 @@ export const routes: Routes = [
     component: PoliticaDePrivacidade
   },
 
+  { path: 'admin', component: Admin, canActivate:[adminGuard] },
+  { path: 'perfis', component: Perfis },
+  { path: 'perfis/:id', component: Perfis },
+  { path: 'cadastrar-empresa', component:EmpresaCadastro, canActivate:[perfilGuard] },
+  { path: 'editar-perfil', component: EditarPerfil, canActivate:[perfilGuard] },
   { path: '**', redirectTo: '' }
 ];

@@ -1,7 +1,7 @@
 
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { map, Observable } from 'rxjs';
+import { map, Observable, of, switchMap } from 'rxjs';
 
 import { API_URL } from '../config/api.config';
 import { DiaFestival, Evento } from '../models/evento';
@@ -36,6 +36,17 @@ export interface DataEventoDetalhadaResponse {
 
 export interface EventoResponse {
   id: number;
+  destaqueManual?: boolean;
+  visualizacoes?: number;
+  statusEvento?: string;
+  linkVerificado?: boolean;
+  googleMapsUrl?: string;
+  imagens?: string[];
+  planta?: string;
+  dataHoraFim?: string;
+  linkIngresso?: string;
+  linkTransmissao?: string | null;
+  comodidades?: string[];
   titulo: string;
   status: boolean;
   classificacao: string;
@@ -158,15 +169,18 @@ export class EventoService {
     );
   }
 
+  getDestaques(): Observable<Evento[]> {
+    return this.http.get<EventoResponse[]>(`${this.url}/eventos/destaques`).pipe(
+      map(eventos => eventos.map(e => ({ ...this.mapearEvento(e), imagem: this.normalizarImagem(e.banner || e.capa) })))
+    );
+  }
+
   getEventosDaEmpresa(
     empresaId: number
   ): Observable<Evento[]> {
-    return this.buscarEventos().pipe(
+    return this.http.get<EventoResponse[]>(`${this.url}/empresas/${empresaId}/eventos`).pipe(
       map(eventos =>
         eventos
-          .filter(evento =>
-            evento.empresaId === empresaId
-          )
           .map(evento =>
             this.mapearEvento(evento)
           )
@@ -189,7 +203,7 @@ export class EventoService {
     request: EventoRequest
   ): Observable<EventoResponse> {
     return this.http.put<EventoResponse>(
-      `${this.url}/empresas/eventos/${eventoId}`,
+      `${this.url}/eventos/${eventoId}`,
       request
     );
   }
@@ -362,7 +376,7 @@ export class EventoService {
     eventoId: number
   ): Observable<unknown> {
     return this.http.delete(
-      `${this.url}/empresas/eventos/${eventoId}`
+      `${this.url}/eventos/${eventoId}`
     );
   }
 
@@ -381,12 +395,14 @@ export class EventoService {
   obterEventoPorSlug(
     slug: string
   ): Observable<Evento | undefined> {
+    if (/^\d+$/.test(slug)) return this.obterEventoPorId(Number(slug));
     return this.getEventos().pipe(
       map(eventos =>
         eventos.find(evento =>
           this.criarSlug(evento.titulo) === slug
         )
-      )
+      ),
+      switchMap(evento => evento ? this.obterEventoPorId(evento.id) : of(undefined))
     );
   }
 
@@ -423,6 +439,12 @@ export class EventoService {
 
     return {
       id: evento.id,
+      statusEvento: evento.statusEvento,
+      linkVerificado: evento.linkVerificado,
+      googleMapsUrl: evento.googleMapsUrl,
+      galeria: (evento.imagens ?? []).map(i => this.normalizarImagem(i)),
+      planta: this.normalizarImagem(evento.planta),
+      dataHoraFim: evento.dataHoraFim,
 
       titulo:
         this.limparTexto(evento.titulo),
@@ -482,7 +504,7 @@ export class EventoService {
         evento.artistas ?? [],
 
       linkCompra:
-        evento.link ?? '',
+        evento.linkVerificado ? evento.linkIngresso ?? '' : '',
 
       classificacao:
         evento.classificacao ?? '',
@@ -491,14 +513,13 @@ export class EventoService {
         evento.empresaNome ?? '',
 
       online:
-        !evento.endereco &&
-        !!evento.link
-          ? evento.link
+        !!evento.linkTransmissao
+          ? (evento.linkVerificado ? evento.linkTransmissao : undefined)
           : undefined,
 
-      acessibilidade: false,
-      estacionamento: false,
-      wifi: false
+      acessibilidade: (evento.comodidades ?? []).some(x=>/acessibilidade/i.test(x)),
+      estacionamento: (evento.comodidades ?? []).some(x=>/estacionamento/i.test(x)),
+      wifi: (evento.comodidades ?? []).some(x=>/wi.?fi/i.test(x))
     };
   }
 

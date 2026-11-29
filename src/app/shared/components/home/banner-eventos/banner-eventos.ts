@@ -1,4 +1,5 @@
 import { Component, OnInit, OnDestroy, HostListener, ChangeDetectorRef } from '@angular/core';
+import { Subscription } from 'rxjs';
 import { EventoService } from '../../../../services/evento-service';
 import { Router } from '@angular/router';
 import { Evento } from '../../../../models/evento';
@@ -15,7 +16,8 @@ export class BannerEventos implements OnInit, OnDestroy {
   index = 0;
   timer: any;
 
-  idsDestaque = [1, 3, 4, 6, 8];
+  private carregamento?: Subscription;
+  erro = false;
 
   private touchStartX = 0;
   private touchEndX = 0;
@@ -29,29 +31,25 @@ export class BannerEventos implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit() {
-   this.eventoService.getEventos().subscribe(todosEventos => {
-
-     // Filtra apenas os eventos destacados
-     this.listaBanner = todosEventos.filter(evento =>
-       this.idsDestaque.includes(evento.id)
-     );
-
-     // Mantém a ordem definida em idsDestaque
-     this.listaBanner.sort((a, b) =>
-       this.idsDestaque.indexOf(a.id) - this.idsDestaque.indexOf(b.id)
-     );
-
-     this.iniciarTimer();
-     this.cdr.detectChanges();
-   });
+    this.carregamento = this.eventoService.getDestaques().subscribe({
+      next: eventos => {
+        this.listaBanner = eventos;
+        this.index = 0;
+        this.iniciarTimer();
+        this.cdr.markForCheck();
+      },
+      error: () => { this.erro = true; this.cdr.markForCheck(); }
+    });
   }
 
   ngOnDestroy() {
+    this.carregamento?.unsubscribe();
     this.pararTimer();
   }
 
   iniciarTimer() {
     this.pararTimer();
+    if (this.listaBanner.length < 2) return;
     this.timer = setInterval(() => {
       this.proximo(false);
     }, 4000);
@@ -120,11 +118,11 @@ export class BannerEventos implements OnInit, OnDestroy {
     this.iniciarTimer();
   }
 
-  abrirEvento(titulo: string) {
+  abrirEvento(id: number) {
     if (this.isMoving) return;
     
     // Gera o slug com base no título antes de navegar
-    const slug = this.gerarSlug(titulo);
+    const slug = String(id);
     this.router.navigate(['/detalhes-evento', slug]);
   }
 

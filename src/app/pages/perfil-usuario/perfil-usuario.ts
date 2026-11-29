@@ -4,7 +4,7 @@ import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
 
-import { API_URL } from '../../config/api.config';
+import { API_URL, imagemUrl } from '../../config/api.config';
 import { AuthService, PerfilResponse } from '../../services/auth.service';
 import {
   EventoFavorito,
@@ -68,6 +68,7 @@ export class PerfilUsuario implements OnInit {
 
     this.carregarPerfil(sessao.id);
     this.carregarFavoritos(sessao.id);
+    this.http.get<EventoFavorito[]>(`${API_URL}/perfis/me/historico`).subscribe({next: itens=>{this.historico=itens.map(e=>this.converterEvento(e));this.cdr.markForCheck();},error:()=>{}});
   }
 
   get nomeUsuario(): string {
@@ -75,7 +76,7 @@ export class PerfilUsuario implements OnInit {
   }
 
   get arrobaUsuario(): string {
-    return this.usuario?.email?.split('@')[0] || 'usuario';
+    return (this.usuario?.arroba || 'usuario').replace(/^@/, '');
   }
 
   get descricaoUsuario(): string {
@@ -83,7 +84,7 @@ export class PerfilUsuario implements OnInit {
   }
 
   get fotoUsuario(): string {
-    return this.usuario?.foto?.trim() || '';
+    return imagemUrl(this.usuario?.foto);
   }
 
   get inicialUsuario(): string {
@@ -91,7 +92,7 @@ export class PerfilUsuario implements OnInit {
   }
 
   get bannerUsuario(): string {
-    return this.usuario?.banner || '';
+    return imagemUrl(this.usuario?.banner);
   }
 
   get membroDesde(): string {
@@ -112,6 +113,9 @@ export class PerfilUsuario implements OnInit {
       year: 'numeric'
     });
   }
+
+  cadastrarEmpresa(){this.router.navigate(['/cadastrar-empresa']);}
+  editarPerfil(){this.router.navigate(['/editar-perfil']);}
 
   selecionarAba(aba: AbaPerfil): void {
     this.abaAtiva = aba;
@@ -164,7 +168,7 @@ export class PerfilUsuario implements OnInit {
   abrirEvento(evento: EventoPerfil): void {
     this.router.navigate([
       '/detalhes-evento',
-      this.criarSlug(evento.titulo)
+      String(evento.id)
     ]);
   }
 

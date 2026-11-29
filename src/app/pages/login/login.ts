@@ -53,7 +53,7 @@ export class Login {
             this.route.snapshot.queryParamMap.get('returnUrl');
 
           this.router.navigateByUrl(
-            destino?.startsWith('/') ? destino : '/perfil-usuario'
+            this.authService.isAdmin ? '/admin' : destino?.startsWith('/') && !destino.startsWith('//') ? destino : this.authService.getSessao() ? '/perfil-organizador' : '/perfil-usuario'
           );
         },
         error: erro => {

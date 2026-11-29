@@ -1,192 +1,43 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, map, switchMap, tap } from 'rxjs';
-import { API_URL } from '../config/api.config';
-
-export interface PerfilResponse {
-  id: number;
-  nome: string;
-  email: string;
-  telefone?: string;
-  dataCriacao?: string;
-  foto?: string;
-  banner?: string;
-  descricao?: string;
-  site?: string;
-}
-
-export interface EmpresaResponse {
-  id: number;
-  cnpj?: string;
-  nome: string;
-  endereco?: string;
-  setor?: string;
-  perfil?: PerfilResponse;
-}
-
-export interface SessaoOrganizador {
-  perfil: PerfilResponse;
-  empresa: EmpresaResponse;
-}
-
-@Injectable({
-  providedIn: 'root'
-})
+import { Observable, map, switchMap, tap, of, shareReplay, finalize, catchError, throwError } from 'rxjs';
+import { API_URL, imagemUrl } from '../config/api.config';
+export interface PerfilResponse { id:number; nome:string; email?:string; telefone?:string; dataCriacao?:string; foto?:string; banner?:string; descricao?:string; site?:string; arroba?:string; nomeExibicao?:string; role?:string; }
+export interface EmpresaResponse { id:number; cnpj?:string; nome:string; endereco?:string; setor?:string; perfil?:PerfilResponse; validada?:boolean; }
+export interface SessaoOrganizador { perfil:PerfilResponse; empresa:EmpresaResponse; }
+interface Tokens { accessToken:string; refreshToken:string; expiresIn:number; }
+@Injectable({providedIn:'root'})
 export class AuthService {
-  private readonly perfilUrl = `${API_URL}/perfis`;
-  private readonly empresaUrl = `${API_URL}/empresas`;
-
-  private readonly chaveSessaoUsuario = 'evena_sessao_usuario';
-  private readonly chaveSessaoOrganizador = 'evena_sessao';
-
-  constructor(private http: HttpClient) {}
-
-  // FREQUENTADOR
-  cadastrarUsuario(dados: {
-    nome: string;
-    email: string;
-    senha: string;
-  }): Observable<PerfilResponse> {
-    return this.http
-      .post<PerfilResponse>(`${this.perfilUrl}/cadastrar`, {
-        nome: dados.nome.trim(),
-        email: dados.email.trim().toLowerCase(),
-        senha: dados.senha
-      })
-      .pipe(
-        tap(perfil => this.salvarSessaoUsuario(perfil))
-      );
+  private perfil: PerfilResponse|null = null;
+  private empresa: EmpresaResponse|null = null;
+  private tokens: Tokens|null = null;
+  private expira = 0;
+  private renovando?: Observable<Tokens>;
+  private geracao=0;
+  constructor(private http:HttpClient) {}
+  get accessToken(){return this.tokens?.accessToken;}
+  get isAdmin(){return this.perfil?.role==='ADMIN';}
+  get perfilAtual(){return this.perfil;}
+  private guardarTokens(t:Tokens){this.tokens=t;this.expira=Date.now()+t.expiresIn*1000;}
+  tokenValido():Observable<string|undefined>{return this.tokens && Date.now()>this.expira-30000 ? this.renovar().pipe(map(t=>t.accessToken)):of(this.accessToken);}
+  renovar():Observable<Tokens>{
+    if(this.renovando)return this.renovando;
+    if(!this.tokens)return throwError(()=>new Error('Entre novamente.'));
+    const g=this.geracao;
+    this.renovando=this.http.post<Tokens>(`${API_URL}/auth/renovar`,{refreshToken:this.tokens.refreshToken}).pipe(tap(t=>{if(g!==this.geracao)throw new Error('Sessão encerrada');this.guardarTokens(t);}),catchError(e=>{if(g===this.geracao)this.limpar();return throwError(()=>e);}),finalize(()=>{this.renovando=undefined;}),shareReplay({bufferSize:1,refCount:false}));
+    return this.renovando;
   }
-
-  loginUsuario(email: string, senha: string): Observable<PerfilResponse> {
-    return this.http
-      .post<PerfilResponse>(`${this.perfilUrl}/autenticar`, {
-        email: email.trim().toLowerCase(),
-        senha
-      })
-      .pipe(
-        tap(perfil => this.salvarSessaoUsuario(perfil))
-      );
-  }
-
-  getSessaoUsuario(): PerfilResponse | null {
-    return this.lerSessao<PerfilResponse>(this.chaveSessaoUsuario);
-  }
-
-  private salvarSessaoUsuario(perfil: PerfilResponse): void {
-    localStorage.setItem(
-      this.chaveSessaoUsuario,
-      JSON.stringify(perfil)
-    );
-  }
-
-  // ORGANIZADOR
-  cadastrarOrganizador(dados: any): Observable<SessaoOrganizador> {
-    const perfilRequest = {
-      nome: dados.nomeFantasia || dados.razaoSocial,
-      email: dados.emailEmpresa,
-      senha: dados.senhaOrganizador
-    };
-
-    return this.http
-      .post<PerfilResponse>(`${this.perfilUrl}/cadastrar`, perfilRequest)
-      .pipe(
-        switchMap(perfil => {
-          const empresaRequest = {
-            perfilId: perfil.id,
-            cnpj: dados.cnpj,
-            nome: dados.nomeFantasia || dados.razaoSocial,
-            endereco: this.montarEndereco(dados),
-            setor: dados.ramoEmpresa
-          };
-
-          return this.http
-            .post<EmpresaResponse>(this.empresaUrl, empresaRequest)
-            .pipe(
-              map(empresa => ({ perfil, empresa })),
-              tap(sessao => this.salvarSessaoOrganizador(sessao))
-            );
-        })
-      );
-  }
-
-  login(email: string, senha: string): Observable<SessaoOrganizador> {
-    return this.http
-      .post<PerfilResponse>(`${this.perfilUrl}/autenticar`, {
-        email: email.trim().toLowerCase(),
-        senha
-      })
-      .pipe(
-        switchMap(perfil =>
-          this.http.get<EmpresaResponse[]>(this.empresaUrl).pipe(
-            map(empresas => {
-              const empresa = empresas.find(
-                item => item.perfil?.id === perfil.id
-              );
-
-              if (!empresa) {
-                throw new Error(
-                  'Empresa não encontrada para o organizador.'
-                );
-              }
-
-              return { perfil, empresa };
-            }),
-            tap(sessao => this.salvarSessaoOrganizador(sessao))
-          )
-        )
-      );
-  }
-
-  getSessao(): SessaoOrganizador | null {
-    return this.lerSessao<SessaoOrganizador>(
-      this.chaveSessaoOrganizador
-    );
-  }
-
-  getEmpresaId(): number | null {
-    return this.getSessao()?.empresa?.id ?? null;
-  }
-
-  getPerfilId(): number | null {
-    return this.getSessao()?.perfil?.id ?? null;
-  }
-
-  logout(): void {
-    localStorage.removeItem(this.chaveSessaoOrganizador);
-    localStorage.removeItem(this.chaveSessaoUsuario);
-  }
-
-  logoutUsuario(): void {
-    localStorage.removeItem(this.chaveSessaoUsuario);
-  }
-
-  private salvarSessaoOrganizador(sessao: SessaoOrganizador): void {
-    localStorage.setItem(
-      this.chaveSessaoOrganizador,
-      JSON.stringify(sessao)
-    );
-  }
-
-  private lerSessao<T>(chave: string): T | null {
-    try {
-      const valor = localStorage.getItem(chave);
-      return valor ? JSON.parse(valor) as T : null;
-    } catch {
-      localStorage.removeItem(chave);
-      return null;
-    }
-  }
-
-  private montarEndereco(dados: any): string {
-    return [
-      dados.endereco,
-      dados.numero,
-      dados.complemento,
-      dados.bairro,
-      dados.cidade,
-      dados.estado,
-      dados.cep
-    ].filter(Boolean).join(', ');
-  }
+  private iniciar(r:PerfilResponse & Tokens):Observable<PerfilResponse>{this.limpar();this.guardarTokens(r);const {accessToken,refreshToken,expiresIn,...perfil}=r;this.perfil=perfil;return this.atualizarSessao();}
+  atualizarSessao():Observable<PerfilResponse>{return this.http.get<PerfilResponse & {empresa?:{id:number;validada:boolean}}>(`${API_URL}/perfis/me`).pipe(switchMap(r=>{const {empresa,...perfil}=r;this.perfil={...perfil,email:perfil.email||this.perfil?.email,foto:imagemUrl(perfil.foto),banner:imagemUrl(perfil.banner)};if(!empresa){this.empresa=null;return of(this.perfil);}return this.http.get<EmpresaResponse[]>(`${API_URL}/empresas`).pipe(map(lista=>{this.empresa={...(lista.find(x=>x.id===empresa.id)||(this.empresa?.id===empresa.id?this.empresa:{id:empresa.id,nome:perfil.nome})),validada:empresa.validada};return this.perfil!;}));}));}
+  cadastrarUsuario(dados:{nome:string;email:string;senha:string;arroba?:string}):Observable<PerfilResponse>{return this.http.post<PerfilResponse & Tokens>(`${API_URL}/perfis/cadastrar`,{...dados,email:dados.email.trim().toLowerCase()}).pipe(switchMap(r=>this.iniciar(r)));}
+  loginUsuario(email:string,senha:string):Observable<PerfilResponse>{return this.http.post<PerfilResponse & Tokens>(`${API_URL}/perfis/autenticar`,{email:email.trim().toLowerCase(),senha}).pipe(switchMap(r=>this.iniciar(r)));}
+  cadastrarOrganizador(d:any):Observable<SessaoOrganizador>{return this.cadastrarUsuario({nome:d.nomeFantasia||d.razaoSocial,email:d.emailEmpresa,senha:d.senhaOrganizador}).pipe(switchMap(perfil=>this.http.post<EmpresaResponse>(`${API_URL}/empresas`,{perfilId:perfil.id,cnpj:d.cnpj,nome:d.nomeFantasia||d.razaoSocial,endereco:[d.endereco,d.numero,d.complemento,d.bairro,d.cidade,d.estado,d.cep].filter(Boolean).join(', '),setor:d.ramoEmpresa}).pipe(tap(e=>this.empresa={...e,validada:false}),map(()=>this.getSessao()!))));}
+  login(email:string,senha:string):Observable<SessaoOrganizador>{return this.loginUsuario(email,senha).pipe(map(()=>{const s=this.getSessao();if(!s)throw new Error('Conta sem empresa. Entre como frequentador.');return s;}));}
+  getSessaoUsuario(){return this.empresa && !this.isAdmin ? null:this.perfil;}
+  getSessao():SessaoOrganizador|null{return this.perfil&&this.empresa?{perfil:this.perfil,empresa:this.empresa}:null;}
+  getEmpresaId(){return this.empresa?.id??null;}
+  getPerfilId(){return this.perfil?.id??null;}
+  private limpar(){this.geracao++;this.perfil=null;this.empresa=null;this.tokens=null;this.expira=0;localStorage.removeItem('evena_sessao_usuario');localStorage.removeItem('evena_sessao');}
+  logout(){if(this.tokens){this.http.post(`${API_URL}/auth/sair`,{}, {headers:{Authorization:`Bearer ${this.accessToken}`}}).subscribe({error:()=>{}});}this.limpar();}
+  logoutUsuario(){this.logout();}
 }

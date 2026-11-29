@@ -131,7 +131,7 @@ export class Header implements OnInit, OnDestroy {
     this.tipoConta = 'usuario';
     this.nomeUsuario = usuario.nome || 'Usuário';
     this.fotoUsuario = usuario.foto || '';
-    this.rotaPerfil = '/perfil-usuario';
+    this.rotaPerfil = this.authService.isAdmin ? '/admin' : '/perfil-usuario';
   }
 
   // =========================

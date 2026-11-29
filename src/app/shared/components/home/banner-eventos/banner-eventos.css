@@ -253,3 +253,5 @@
         right: -10px;
     }
 }
+.banner-vazio {width:90%; min-height:180px; border-radius:20px; background:var(--cor-principal,#2f1a67); color:white; display:grid; align-content:center; justify-items:center; padding:24px; text-align:center;}
+.banner-vazio strong {font-size:clamp(1.4rem,4vw,2.5rem); color:var(--cor-secundaria,#6de24c);}

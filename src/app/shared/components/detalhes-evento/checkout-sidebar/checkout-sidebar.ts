@@ -7,6 +7,8 @@ import {
   OnDestroy,
   SimpleChanges
 } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { API_URL } from '../../../../config/api.config';
 import { CommonModule } from '@angular/common';
 import { Subscription } from 'rxjs';
 
@@ -49,7 +51,8 @@ export class CheckoutSidebar implements OnChanges, OnDestroy {
   constructor(
     private readonly authService: AuthService,
     private readonly favoritosService: FavoritosService,
-    private readonly cdr: ChangeDetectorRef
+    private readonly cdr: ChangeDetectorRef,
+    private readonly http:HttpClient
   ) {}
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -184,7 +187,7 @@ export class CheckoutSidebar implements OnChanges, OnDestroy {
   }
 
   adicionarAoCalendario(): void {
-    if (!this.evento?.datasOcorrencia?.length) {
+    if (!this.evento?.datasOcorrencia?.length || !this.evento.dataHoraFim) {
       return;
     }
 
@@ -215,7 +218,8 @@ export class CheckoutSidebar implements OnChanges, OnDestroy {
       'https://calendar.google.com/calendar/render' +
       '?action=TEMPLATE' +
       `&text=${titulo}` +
-      `&dates=${dataInicio}/${dataInicio}` +
+      `&dates=${dataInicio}/${this.formatarDataGoogle(this.evento.dataHoraFim || this.evento.datasOcorrencia[0])}` +
+      `&ctz=America%2FSao_Paulo` +
       `&details=${detalhes}` +
       `&location=${local}`;
 
@@ -248,27 +252,13 @@ export class CheckoutSidebar implements OnChanges, OnDestroy {
       });
   }
 
+  denunciar():void{if(!this.authService.accessToken){alert('Entre na sua conta para denunciar.');return;}if(!this.evento)return;const motivo=prompt('Descreva o motivo da denúncia (até 1000 caracteres):')?.trim();if(!motivo)return;if(motivo.length>1000){alert('Motivo muito longo.');return;}this.http.post(`${API_URL}/eventos/${this.evento.id}/denuncias`,{motivo}).subscribe({next:()=>alert('Denúncia enviada à equipe de administração.'),error:e=>alert(e.error?.erro||'Não foi possível enviar a denúncia.')});}
   redirecionarParceiro(): void {
     const link = this.evento?.linkCompra;
 
-    if (!link) {
-      const busca = encodeURIComponent(
-        `${this.evento?.titulo || ''} ingressos oficial`
-      );
-
-      window.open(
-        `https://www.google.com/search?q=${busca}`,
-        '_blank'
-      );
-
-      return;
-    }
-
-    const url = /^https?:\/\//i.test(link)
-      ? link
-      : `https://${link}`;
-
-    window.open(url, '_blank');
+    if (!link || !this.evento?.linkVerificado) {alert('Este evento não possui link de ingresso aprovado.');return;}
+    if(!/^https?:\/\//i.test(link)){alert('Link inválido.');return;}
+    window.open(link,'_blank','noopener,noreferrer');
   }
 
   private formatarDataGoogle(dataHora: string): string {
