@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, map, switchMap, tap, of, shareReplay, finalize, catchError, throwError } from 'rxjs';
+import { Observable, map, switchMap, tap, of, shareReplay, finalize, catchError, throwError, firstValueFrom, timeout } from 'rxjs';
 import { API_URL, imagemUrl } from '../config/api.config';
 export interface PerfilResponse { id:number; nome:string; email?:string; telefone?:string; dataCriacao?:string; foto?:string; banner?:string; descricao?:string; site?:string; arroba?:string; nomeExibicao?:string; role?:string; }
 export interface EmpresaResponse { id:number; cnpj?:string; nome:string; endereco?:string; setor?:string; perfil?:PerfilResponse; validada?:boolean; }
@@ -14,17 +14,32 @@ export class AuthService {
   private expira = 0;
   private renovando?: Observable<Tokens>;
   private geracao=0;
+  private readonly chaveSessao = 'evena_refresh_v42';
+  private lerRefresh():string|null {
+    try { return sessionStorage.getItem(this.chaveSessao); } catch { return null; }
+  }
+  private salvarRefresh(token:string|null):void {
+    try { if(token)sessionStorage.setItem(this.chaveSessao,token);else sessionStorage.removeItem(this.chaveSessao); } catch { /* armazenamento indisponível */ }
+  }
+  async restaurarSessao():Promise<void> {
+    if(!this.lerRefresh())return;
+    try {
+      await firstValueFrom(this.renovar());
+      await firstValueFrom(this.atualizarSessao().pipe(timeout(30000)));
+    } catch { this.limpar(); }
+  }
   constructor(private http:HttpClient) {}
   get accessToken(){return this.tokens?.accessToken;}
   get isAdmin(){return this.perfil?.role==='ADMIN';}
   get perfilAtual(){return this.perfil;}
-  private guardarTokens(t:Tokens){this.tokens=t;this.expira=Date.now()+t.expiresIn*1000;}
+  private guardarTokens(t:Tokens){this.tokens=t;this.expira=Date.now()+t.expiresIn*1000;this.salvarRefresh(t.refreshToken);}
   tokenValido():Observable<string|undefined>{return this.tokens && Date.now()>this.expira-30000 ? this.renovar().pipe(map(t=>t.accessToken)):of(this.accessToken);}
   renovar():Observable<Tokens>{
     if(this.renovando)return this.renovando;
-    if(!this.tokens)return throwError(()=>new Error('Entre novamente.'));
+    const refresh=this.tokens?.refreshToken||this.lerRefresh();
+    if(!refresh)return throwError(()=>new Error('Entre novamente.'));
     const g=this.geracao;
-    this.renovando=this.http.post<Tokens>(`${API_URL}/auth/renovar`,{refreshToken:this.tokens.refreshToken}).pipe(tap(t=>{if(g!==this.geracao)throw new Error('Sessão encerrada');this.guardarTokens(t);}),catchError(e=>{if(g===this.geracao)this.limpar();return throwError(()=>e);}),finalize(()=>{this.renovando=undefined;}),shareReplay({bufferSize:1,refCount:false}));
+    this.renovando=this.http.post<Tokens>(`${API_URL}/auth/renovar`,{refreshToken:refresh}).pipe(timeout(30000),tap(t=>{if(g!==this.geracao){this.revogar(t.accessToken);throw new Error('Sessão encerrada');}this.guardarTokens(t);}),catchError(e=>{if(g===this.geracao)this.limpar();return throwError(()=>e);}),finalize(()=>{this.renovando=undefined;}),shareReplay({bufferSize:1,refCount:false}));
     return this.renovando;
   }
   private iniciar(r:PerfilResponse & Tokens):Observable<PerfilResponse>{this.limpar();this.guardarTokens(r);const {accessToken,refreshToken,expiresIn,...perfil}=r;this.perfil=perfil;return this.atualizarSessao();}
@@ -37,7 +52,17 @@ export class AuthService {
   getSessao():SessaoOrganizador|null{return this.perfil&&this.empresa?{perfil:this.perfil,empresa:this.empresa}:null;}
   getEmpresaId(){return this.empresa?.id??null;}
   getPerfilId(){return this.perfil?.id??null;}
-  private limpar(){this.geracao++;this.perfil=null;this.empresa=null;this.tokens=null;this.expira=0;localStorage.removeItem('evena_sessao_usuario');localStorage.removeItem('evena_sessao');}
-  logout(){if(this.tokens){this.http.post(`${API_URL}/auth/sair`,{}, {headers:{Authorization:`Bearer ${this.accessToken}`}}).subscribe({error:()=>{}});}this.limpar();}
+  private limpar(){this.geracao++;this.perfil=null;this.empresa=null;this.tokens=null;this.expira=0;this.salvarRefresh(null);try{localStorage.removeItem('evena_sessao_usuario');localStorage.removeItem('evena_sessao');}catch{/* armazenamento indisponível */}}
+  private revogar(token:string):void {
+    this.http.post(`${API_URL}/auth/sair`,{}, {headers:{Authorization:`Bearer ${token}`}}).subscribe({error:()=>{}});
+  }
+  logout(){
+    const tokens=this.tokens, refresh=tokens?.refreshToken||this.lerRefresh(), pendente=!!this.renovando;
+    const valido=!!tokens&&Date.now()<this.expira-5000;
+    this.limpar();
+    if(pendente)return; // renovação em voo revogará o token que receber
+    if(valido&&tokens){this.revogar(tokens.accessToken);return;}
+    if(refresh)this.http.post<Tokens>(`${API_URL}/auth/renovar`,{refreshToken:refresh}).subscribe({next:t=>this.revogar(t.accessToken),error:()=>{}});
+  }
   logoutUsuario(){this.logout();}
 }

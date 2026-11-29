@@ -2,7 +2,7 @@
 :host {
   display: block;
   color: #302747;
-  font-family: Arial, sans-serif;
+  font-family: var(--fonte-principal);
 
   --cor-texto: #302747;
   --cor-titulo: #45366e;

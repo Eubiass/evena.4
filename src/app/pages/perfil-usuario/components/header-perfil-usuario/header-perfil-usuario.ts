@@ -17,6 +17,7 @@ export class HeaderPerfilUsuario {
   @Input() membroDesde = 'Data não disponível';
   @Input() abaAtiva: AbaPerfil = 'visao-geral';
 
+  @Output() solicitouEditar = new EventEmitter<'foto' | 'perfil'>();
   @Output() abaSelecionada = new EventEmitter<AbaPerfil>();
   @Output() solicitouSair = new EventEmitter<Event>();
 

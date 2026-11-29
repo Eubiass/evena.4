@@ -5,7 +5,7 @@
     class="capa-perfil"
     [style.background-image]="bannerUsuario ? 'url(' + bannerUsuario + ')' : null">
 
-    <button class="editar-capa" type="button" (click)="editarPerfil()">
+    <button class="editar-capa" type="button" (click)="editarPerfil('banner')">
       <i class="bi bi-camera" aria-hidden="true"></i>
       Editar banner
     </button>
@@ -21,6 +21,7 @@
       [membroDesde]="membroDesde"
       [abaAtiva]="abaAtiva"
       (abaSelecionada)="selecionarAba($event)"
+      (solicitouEditar)="editarPerfil($event)"
       (solicitouSair)="sair($event)" />
 
     <section class="conteudo-perfil-usuario">

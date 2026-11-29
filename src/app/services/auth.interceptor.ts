@@ -8,7 +8,7 @@ export const authInterceptor:HttpInterceptorFn=(req,next)=>{
   const auth=inject(AuthService);
   if(!auth.accessToken)return next(req);
   return auth.tokenValido().pipe(switchMap(token=>next(req.clone({setHeaders:{Authorization:`Bearer ${token}`}})).pipe(catchError(e=>{
-    if(!(e instanceof HttpErrorResponse)||e.status!==401)return throwError(()=>e);
+    if(!(e instanceof HttpErrorResponse)||e.status!==401||req.url.endsWith('/perfis/me/alterar-senha'))return throwError(()=>e);
     const retry=auth.accessToken!==token?auth.tokenValido():auth.renovar().pipe(switchMap(()=>auth.tokenValido()));
     return retry.pipe(switchMap(t=>next(req.clone({setHeaders:{Authorization:`Bearer ${t}`}}))));
   }))));

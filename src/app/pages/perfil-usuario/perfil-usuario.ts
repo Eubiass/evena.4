@@ -115,7 +115,7 @@ export class PerfilUsuario implements OnInit {
   }
 
   cadastrarEmpresa(){this.router.navigate(['/cadastrar-empresa']);}
-  editarPerfil(){this.router.navigate(['/editar-perfil']);}
+  editarPerfil(secao:'foto'|'banner'|'perfil'='perfil'){this.router.navigate(['/editar-perfil'],{queryParams:secao==='perfil'?{}:{secao}});}
 
   selecionarAba(aba: AbaPerfil): void {
     this.abaAtiva = aba;
