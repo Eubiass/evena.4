@@ -66,9 +66,6 @@ export class FavoritosService {
 
     this.prepararPerfil(perfilId);
 
-    if (this.eventosEmCache !== null) {
-      return of([...this.eventosEmCache]);
-    }
 
     if (this.carregamentoEmAndamento?.perfilId === perfilId) {
       return this.carregamentoEmAndamento.observable;
@@ -80,7 +77,7 @@ export class FavoritosService {
 
     requisicao = this.http
       .get<EventoFavorito[]>(
-        `${API_URL}/perfis/${perfilId}/favoritos`
+        `${API_URL}/perfis/me/favoritos`
       )
       .pipe(
         map(eventos => Array.isArray(eventos) ? eventos : []),
@@ -189,7 +186,7 @@ export class FavoritosService {
         this.eventosEmCache = null;
 
         const url =
-          `${API_URL}/perfis/${perfilId}/favoritos/${eventoId}`;
+          `${API_URL}/perfis/me/favoritos/${eventoId}`;
 
         const requisicao = favorito
           ? this.http.post<unknown>(url, {})

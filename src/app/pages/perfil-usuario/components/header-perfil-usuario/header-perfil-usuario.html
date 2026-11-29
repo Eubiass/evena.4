@@ -12,7 +12,7 @@
       </div>
     }
 
-    <button class="editar-avatar" type="button" disabled
+    <button class="editar-avatar" type="button" (click)="selecionarAba('configuracoes')"
       aria-label="Editar foto do perfil">
       <i class="bi bi-camera" aria-hidden="true"></i>
     </button>
@@ -30,7 +30,7 @@
     <span>{{ membroDesde }}</span>
   </div>
 
-  <button class="botao-editar-perfil" type="button" disabled>
+  <button class="botao-editar-perfil" type="button" (click)="selecionarAba('configuracoes')">
     <i class="bi bi-pencil" aria-hidden="true"></i>
     Editar perfil
   </button>

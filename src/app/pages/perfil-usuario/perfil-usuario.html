@@ -5,7 +5,7 @@
     class="capa-perfil"
     [style.background-image]="bannerUsuario ? 'url(' + bannerUsuario + ')' : null">
 
-    <button class="editar-capa" type="button" disabled>
+    <button class="editar-capa" type="button" (click)="editarPerfil()">
       <i class="bi bi-camera" aria-hidden="true"></i>
       Editar banner
     </button>
@@ -61,16 +61,16 @@
           <h2>Configurações da conta</h2>
 
           <p>
-            As opções de configuração serão conectadas quando os recursos
-            de edição de perfil estiverem disponíveis.
+            Atualize seu perfil, foto, banner e arroba.
           </p>
 
           <button
             class="botao-editar-configuracoes"
             type="button"
-            disabled>
-            Edição de perfil indisponível nesta etapa
+            (click)="editarPerfil()">
+            Editar perfil
           </button>
+          <button class="v4-secondary" (click)="cadastrarEmpresa()">Cadastrar empresa / organizar eventos</button>
         </section>
       }
     </section>

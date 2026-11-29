@@ -8,6 +8,12 @@ export interface DiaFestival {
 
 export interface Evento {
   id: number;
+  statusEvento?: string;
+  linkVerificado?: boolean;
+  googleMapsUrl?: string;
+  galeria?: string[];
+  planta?: string;
+  dataHoraFim?: string;
   titulo: string;
   preco: number;
   imagem: string;

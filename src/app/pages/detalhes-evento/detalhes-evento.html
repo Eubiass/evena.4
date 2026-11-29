@@ -14,12 +14,16 @@
 
       <main class="content-column">
 
+        @if(fotos.length>1){<section class="v4-panel evento-galeria"><h2>Galeria de imagens</h2><img [src]="fotos[fotoIndex]" [alt]="'Foto '+(fotoIndex+1)+' do evento'"><div class="v4-actions"><button class="v4-secondary" (click)="mudarFoto(-1)" aria-label="Foto anterior">‹</button><span>{{fotoIndex+1}} / {{fotos.length}}</span><button class="v4-secondary" (click)="mudarFoto(1)" aria-label="Próxima foto">›</button></div></section>}
+        @if(evento.dataHoraFim){<section class="v4-panel"><h2>Horário de término</h2><p>{{evento.dataHoraFim | date:'dd/MM/yyyy HH:mm'}} (horário de Brasília)</p></section>}
         <app-info-esquerda
           [evento]="evento"
           [diaAtivoIndex]="diaSelecionadoIndex"
           (diaAlteradoNoBloco)="mudarDia($event)"
         >
         </app-info-esquerda>
+        @if(evento.planta){<section class="v4-panel"><h2>Mapa interno do evento</h2><a [href]="evento.planta" target="_blank" rel="noopener noreferrer"><img class="evento-planta" [src]="evento.planta" alt="Planta do evento"></a></section>}
+        @if(hotelUrl){<app-hoteis [lat]="evento.lat" [lng]="evento.lng" [linkMaps]="hotelUrl"/>}
 
       </main>
 
@@ -37,6 +41,6 @@
 
   </div>
 
-}
+} @else if(erro){<p class="v4-shell v4-error">{{erro}}</p>}
 
 <app-footer></app-footer>

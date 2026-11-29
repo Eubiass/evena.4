@@ -1,53 +1,9 @@
-
-<div class="pagina-criar-evento">
-  <app-cabecalho-organizador />
-
-  <main class="conteudo-criar-evento">
-    @if (carregandoEvento) {
-      <div class="carregando-evento">
-        <p>Carregando os dados do evento...</p>
-      </div>
-    } @else {
-      <app-barra-etapas [etapaAtual]="etapaAtual" />
-
-      <div class="conteudo-etapa">
-        @switch (etapaAtual) {
-          @case (1) {
-            <app-etapa-informacoes
-              [dadosEvento]="dadosEvento"
-              (continuar)="receberDados($event)"
-            />
-          }
-
-          @case (2) {
-            <app-etapa-data-local
-              [dadosEvento]="dadosEvento"
-              [modoEdicao]="modoEdicao"
-              (continuar)="receberDados($event)"
-              (voltar)="voltarEtapa()"
-            />
-          }
-
-          @case (3) {
-            <app-etapa-detalhes
-              [dadosEvento]="dadosEvento"
-              [modoEdicao]="modoEdicao"
-              (continuar)="receberDados($event)"
-              (voltar)="voltarEtapa()"
-            />
-          }
-
-          @case (4) {
-            <app-etapa-revisao
-              [dadosEvento]="dadosEvento"
-              [publicando]="publicando"
-              (editar)="editarEtapa($event)"
-              (voltar)="voltarEtapa()"
-              (publicar)="publicarEvento()"
-            />
-          }
-        }
-      </div>
-    }
-  </main>
-</div>
+<app-header/><main class="v4-shell"><header class="v4-hero"><span>ÁREA DO ORGANIZADOR</span><h1>{{id ? 'Editar evento' : 'Crie uma experiência'}}</h1><p>Seu evento passa pela análise da equipe EVENA antes de aparecer no site e no aplicativo.</p></header>
+@if(erro()){<p role="alert" class="v4-error">{{erro()}}</p>} @if(aviso()){<p class="v4-note">{{aviso()}}</p>}
+@if(!pronto()){<p>Carregando dados…</p>} @else if(!empresa?.validada){<section class="v4-panel"><h2>Empresa aguardando validação</h2><p>A equipe precisa conferir o CNPJ antes de permitir publicações. Entre novamente após a aprovação.</p><a routerLink="/perfil-organizador">Voltar ao perfil</a></section>} @else {
+<form (ngSubmit)="publicar()" (change)="salvarRascunho()"><fieldset [disabled]="ocupado()"><section class="v4-panel"><h2>01 · Informações</h2><div class="v4-grid"><label>Título<input name="titulo" [(ngModel)]="f.titulo" maxlength="150" required></label><label>Categoria<select name="categoria" [(ngModel)]="f.categoria" [disabled]="!!id" required><option [ngValue]="0">Selecione</option>@for(c of categorias();track c.id){<option [ngValue]="c.id">{{c.tipo}} · {{c.estilo}}</option>}</select></label><label>Classificação<select name="classificacao" [(ngModel)]="f.classificacao"><option>Livre</option>@for(n of [10,12,14,16,18];track n){<option>{{n}}</option>}</select></label><label>Formato<select name="formato" [(ngModel)]="f.formato"><option value="PRESENCIAL">Presencial</option><option value="ONLINE">Online</option></select></label></div><label>Descrição<textarea name="descricao" [(ngModel)]="f.descricao" rows="5" required></textarea></label></section>
+<section class="v4-panel"><h2>02 · Datas e horários</h2><p>Horário de Brasília. Para eventos que viram a noite, escolha o dia seguinte no término.</p>@for(d of f.datas;track $index;let i=$index){<div class="v4-grid"><label>Início<input type="datetime-local" [name]="'inicio'+i" [(ngModel)]="d.dataHora" required></label><label>Término<input type="datetime-local" [name]="'fim'+i" [(ngModel)]="d.dataHoraFim" required></label><button type="button" class="v4-secondary" [disabled]="f.datas.length===1" (click)="f.datas.splice(i,1);salvarRascunho()">Remover data</button></div>}<button type="button" class="v4-secondary" (click)="f.datas.push({dataHora:'',dataHoraFim:''});salvarRascunho()">+ Outra data</button></section>
+<section class="v4-panel"><h2>03 · Localização e ingressos</h2>@if(f.formato==='PRESENCIAL'){<div class="v4-grid"><label>Local<input name="local" [(ngModel)]="f.nomeEstabelecimento"></label><label>CEP<input name="cep" [(ngModel)]="f.cep" required></label><label>Endereço<input name="endereco" [(ngModel)]="f.endereco" maxlength="100" required></label><label>Cidade<input name="cidade" [(ngModel)]="f.cidade" required></label><label>UF<input name="uf" [(ngModel)]="f.uf" maxlength="2" required></label><label>Latitude<input type="number" step="any" min="-90" max="90" name="lat" [(ngModel)]="f.latitude" required></label><label>Longitude<input type="number" step="any" min="-180" max="180" name="lng" [(ngModel)]="f.longitude" required></label></div><p><a [href]="coordenadas()" target="_blank" rel="noopener noreferrer">Localizar endereço no Google Maps ↗</a> · Clique com o botão direito no local e copie latitude e longitude.</p>}@else{<label>Link de transmissão<input type="url" name="transmissao" [(ngModel)]="f.linkTransmissao" required></label>}<div class="v4-grid"><label>Preço (R$)<input type="number" min="0" step="0.01" name="preco" [(ngModel)]="f.preco"></label><label>Link de ingressos (opcional)<input type="url" name="ingresso" [(ngModel)]="f.linkIngresso"></label></div><p>Os links serão conferidos manualmente pelo administrador.</p></section>
+<section class="v4-panel"><h2>04 · Identidade visual</h2><div class="v4-grid"><label>Capa<input type="file" accept="image/jpeg,image/png,image/webp" (change)="selecionar($event,'capa')">@if(f.capa){<img class="v4-thumb" [src]="imagemUrl(f.capa)" alt="Capa">}</label><label>Banner opcional<input type="file" accept="image/jpeg,image/png,image/webp" (change)="selecionar($event,'banner')"></label><label>Galeria (até 10 imagens)<input type="file" multiple accept="image/jpeg,image/png,image/webp" (change)="selecionar($event,'galeria')"></label><label>Mapa interno / planta<input type="file" accept="image/jpeg,image/png,image/webp" (change)="selecionar($event,'planta')">@if(f.planta){<img class="v4-thumb" [src]="imagemUrl(f.planta)" alt="Planta"><button type="button" class="v4-secondary" (click)="f.planta='';salvarRascunho()">Remover planta</button>}</label></div><div class="v4-cards">@for(img of f.imagens;track $index;let i=$index){<div><img class="v4-thumb" [src]="imagemUrl(img)" alt="Imagem da galeria"><button type="button" class="v4-secondary" (click)="f.imagens.splice(i,1);salvarRascunho()">Remover</button></div>}</div><p>PNG, JPG ou WebP, até 5 MB por arquivo. Não envie documentos pessoais.</p></section>
+<section class="v4-panel"><h2>05 · Detalhes adicionais</h2><label>Comodidades (separadas por vírgula)<input name="comodidades" [(ngModel)]="f.comodidades" placeholder="Estacionamento, Acessibilidade, Wi-Fi"></label><label>Artistas cadastrados<select multiple name="artistas" [(ngModel)]="f.artistas">@for(a of artistas();track a.id){<option [ngValue]="a.id">{{a.nome}}</option>}</select></label>@if(!id){<label>Pergunta frequente (opcional)<input name="pergunta" [(ngModel)]="f.pergunta"></label><label>Resposta<textarea name="resposta" [(ngModel)]="f.resposta"></textarea></label>}@else{<p>Categoria e perguntas existentes são preservadas nesta edição.</p>}</section><div class="v4-actions">@if(!id){<button type="button" class="v4-secondary" (click)="salvarRascunho()">Salvar rascunho local</button><button type="button" class="v4-secondary" (click)="limpar()">Descartar</button>}<button class="v4-primary" type="submit">{{ocupado()?'Enviando…':'Enviar para aprovação'}}</button></div></fieldset></form>}
+</main><app-footer/>

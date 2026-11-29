@@ -84,13 +84,7 @@ export class EsqueciSenha {
       return;
     }
 
-    // Demonstração: ainda não existe envio real de e-mail pela API.
-    this.etapa = 2;
-
-    this.exibirMensagem(
-      'Esta é uma demonstração. Nenhum código foi enviado ao seu e-mail.',
-      'aviso'
-    );
+    this.exibirMensagem('A recuperação por e-mail ainda não está disponível. Se estiver conectado, altere a senha na edição do perfil.', 'aviso');
   }
 
   atualizarCodigo(valor: string): void {

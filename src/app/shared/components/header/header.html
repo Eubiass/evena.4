@@ -31,6 +31,7 @@
         Eventos
       </a>
 
+      <a class="btn_nav_bar" routerLink="/perfis" routerLinkActive="ativo">Pessoas</a>
       @if (usuarioAutenticado && tipoConta === 'organizador') {
         <a
           class="btn_nav_bar"
@@ -180,6 +181,7 @@
           Eventos
         </a>
 
+        <a routerLink="/perfis" (click)="fecharMenu()">Pessoas</a>
         @if (usuarioAutenticado) {
 
           @if (tipoConta === 'organizador') {

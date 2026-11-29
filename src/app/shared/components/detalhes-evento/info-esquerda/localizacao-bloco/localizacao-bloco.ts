@@ -30,11 +30,10 @@ export class LocalizacaoBloco {
   getUrlMapaSafe():
     SafeResourceUrl | string {
     if (
-      this.evento?.lat &&
-      this.evento?.lng
+      this.evento?.exibirMapa
     ) {
       const url =
-        `https://maps.google.com/maps?q=${this.evento.lat},${this.evento.lng}&z=15&output=embed`;
+        `https://maps.google.com/maps?q=${this.evento?.lat},${this.evento?.lng}&z=15&output=embed`;
 
       return this.sanitizer
         .bypassSecurityTrustResourceUrl(
@@ -55,12 +54,12 @@ export class LocalizacaoBloco {
 
     const enderecoQuery =
       encodeURIComponent(
-        `${this.evento.localNome || ''} ${this.evento.enderecoCompleto}`
+        this.evento.exibirMapa ? `${this.evento.lat},${this.evento.lng}` : `${this.evento.localNome || ''} ${this.evento.enderecoCompleto} ${this.evento.cidade} ${this.evento.uf}`
       );
 
     window.open(
       `https://www.google.com/maps/search/?api=1&query=${enderecoQuery}`,
-      '_blank'
+      '_blank', 'noopener,noreferrer'
     );
   }
 }

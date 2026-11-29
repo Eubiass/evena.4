@@ -7,7 +7,7 @@ export const organizadorAuthGuard: CanActivateFn = (_route, state) => {
   const router = inject(Router);
 
   // Frequentadores não podem acessar recursos exclusivos de organizadores.
-  if (authService.getSessaoUsuario()) {
+  if (!authService.getSessao() && authService.getSessaoUsuario()) {
     return router.createUrlTree(['/'], {
       queryParams: { acesso: 'restrito' }
     });

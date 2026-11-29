@@ -72,7 +72,8 @@ export class Cadastro {
     this.authService.cadastrarUsuario({
       nome: this.nome,
       email: this.emailUsuario,
-      senha: this.senhaUsuario
+      senha: this.senhaUsuario,
+      arroba: this.nomeUsuario.trim() ? '@'+this.nomeUsuario.trim().replace(/^@/, '') : undefined
     }).subscribe({
       next: () => {
         this.cadastrandoUsuario = false;
@@ -109,6 +110,7 @@ export class Cadastro {
           || erro?.error?.message
           || erro?.error?.erro
           || 'Não foi possível concluir o cadastro. Tente novamente.';
+        if (this.authService.perfilAtual && !this.authService.getSessao()) this.mensagemErro += ' Sua conta de usuário foi criada; acesse o perfil e use Cadastrar empresa para tentar novamente.';
       }
     });
   }
