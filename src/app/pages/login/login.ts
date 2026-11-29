@@ -87,14 +87,9 @@ export class Login {
     this.mostrarSenha = !this.mostrarSenha;
   }
 
-  loginComGoogle(): void {
-    this.mensagemErro =
-      'O login com Google ainda não está integrado.';
-  }
-
-  loginComApple(): void {
-    this.mensagemErro =
-      'O login com Apple ainda não está integrado.';
+  aposGoogle(): void {
+    const destino = this.authService.isAdmin ? '/admin' : this.authService.getSessao() ? '/perfil-organizador' : this.tipoPerfil === 'organizador' ? '/cadastrar-empresa' : '/perfil-usuario';
+    this.router.navigateByUrl(destino);
   }
 
   private obterMensagemErro(erro: any, padrao: string): string {

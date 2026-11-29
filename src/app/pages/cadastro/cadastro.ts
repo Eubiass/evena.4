@@ -117,13 +117,8 @@ export class Cadastro {
 
   get podeRecuperarEmpresa():boolean {return !!this.authService.perfilAtual && !this.authService.getSessao();}
 
-  cadastroComGoogle(): void {
-    this.mensagemErro =
-      'O cadastro com Google ainda não está integrado.';
-  }
-
-  cadastroComApple(): void {
-    this.mensagemErro =
-      'O cadastro com Apple ainda não está integrado.';
+  aposGoogle(): void {
+    const destino = this.authService.isAdmin ? '/admin' : this.authService.getSessao() ? '/perfil-organizador' : '/perfil-usuario';
+    this.router.navigateByUrl(destino);
   }
 }

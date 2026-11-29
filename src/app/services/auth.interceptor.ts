@@ -4,7 +4,7 @@ import { catchError, switchMap, throwError } from 'rxjs';
 import { AuthService } from './auth.service';
 import { API_URL } from '../config/api.config';
 export const authInterceptor:HttpInterceptorFn=(req,next)=>{
-  if(!req.url.startsWith(API_URL+'/') || /\/(autenticar|cadastrar|renovar)$/.test(req.url) || req.headers.has('Authorization'))return next(req);
+  if(!req.url.startsWith(API_URL+'/') || /\/(autenticar|cadastrar|renovar)$/.test(req.url) || req.url.startsWith(API_URL+'/auth/google/') || req.headers.has('Authorization'))return next(req);
   const auth=inject(AuthService);
   if(!auth.accessToken)return next(req);
   return auth.tokenValido().pipe(switchMap(token=>next(req.clone({setHeaders:{Authorization:`Bearer ${token}`}})).pipe(catchError(e=>{

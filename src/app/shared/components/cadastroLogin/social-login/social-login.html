@@ -1,13 +1,21 @@
-<div class="divisor">
-  <span>ou conecte-se via</span>
-</div>
-
+<div class="divisor"><span>ou conecte-se via</span></div>
 <div class="container-sociais">
-  <button type="button" class="btn-social google" (click)="entrarComGoogle()" aria-label="Entrar com o Google">
-    <span>Google</span>
-  </button>
-  
-  <button type="button" class="btn-social apple" (click)="entrarComApple()" aria-label="Entrar com a Apple">
-    <span>Apple</span>
+  <div class="google-host" #googleHost [class.bloqueado]="ocupado || vincular"></div>
+  @if (!pronto && !ocupado) {
+    <button class="btn-social google" type="button" (click)="preparar()">Continuar com Google</button>
+  }
+  <button class="btn-social apple" type="button" disabled aria-label="Login com Apple indisponível">
+    <i class="bi bi-apple" aria-hidden="true"></i> Continuar com Apple
+    <small>Em breve</small>
   </button>
 </div>
+@if(mensagem){<p class="social-status" role="status">{{mensagem}}</p>}
+@if(pronto && mensagem && !ocupado && !vincular){<button class="btn-social google" type="button" (click)="preparar()">Tentar novamente com Google</button>}
+@if(vincular){
+  <div class="vinculo">
+    <label for="senha-vinculo-google">Senha atual do EVENA</label>
+    <input id="senha-vinculo-google" type="password" autocomplete="current-password" #senha [disabled]="ocupado" (keydown.enter)="$event.preventDefault(); autenticar(senha.value); senha.value=''">
+    <button type="button" class="btn-social google" [disabled]="ocupado" (click)="autenticar(senha.value); senha.value=''">Vincular e entrar</button>
+    <button type="button" class="btn-social google" [disabled]="ocupado" (click)="preparar()">Cancelar</button>
+  </div>
+}
