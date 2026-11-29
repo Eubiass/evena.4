@@ -134,6 +134,7 @@
 /* LOGIN E PERFIL */
 
 .btn-login {
+  font-family: var(--fonte-principal);
   width: 90px;
   height: 40px;
   display: flex;
