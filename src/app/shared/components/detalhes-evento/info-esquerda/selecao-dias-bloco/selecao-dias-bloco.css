@@ -121,3 +121,16 @@
     min-width: 65px;
   }
 }
+
+/* EVENA: contraste do mes e horario */
+.botao-dia small {
+  color: #2b1b54;
+}
+.botao-dia.ativo small,
+.botao-dia.ativo:hover small,
+.botao-dia.ativo:focus-visible small {
+  color: #ffffff;
+}
+.botao-dia.ativo:hover {
+  background-color: #2b1b54;
+}
