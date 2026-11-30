@@ -19,20 +19,17 @@
   aspect-ratio: 16 / 10;
   overflow: hidden;
   border-radius: 12px;
-  background: #eee;
+  background: #211638;
 }
 
 .imagem-container img {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+  object-position: center;
+  background: #211638;
   border-radius: 12px;
-  transition: transform 0.4s ease;
-}
-
-.card-evento:hover .imagem-container img {
-  transform: scale(1.04);
 }
 
 .info {
@@ -153,5 +150,3 @@
     font-size: 18px;
   }
 }
-.imagem-container img{object-fit:contain;background:#211638;}
-.card-evento:hover .imagem-container img{transform:none;}

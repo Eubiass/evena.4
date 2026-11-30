@@ -19,6 +19,13 @@ export class BannerEventos implements OnInit, OnDestroy {
   private carregamento?: Subscription;
   erro = false;
 
+  readonly fallbackBanner = '/nomeEvena.svg';
+
+  tratarErroImagemBanner(event: Event): void {
+    const img = event.target as HTMLImageElement;
+    if (img.getAttribute('src') !== this.fallbackBanner) img.src = this.fallbackBanner;
+  }
+
   private touchStartX = 0;
   private touchEndX = 0;
   private isMoving = false; // Proteção para não clicar enquanto desliza

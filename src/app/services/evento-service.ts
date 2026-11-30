@@ -183,7 +183,7 @@ export class EventoService {
 
   getDestaques(): Observable<Evento[]> {
     return this.http.get<EventoResponse[]>(`${this.url}/eventos/destaques`).pipe(
-      map(eventos => eventos.map(e => ({ ...this.mapearEvento(e), imagem: this.normalizarImagem(e.banner || e.capa) })))
+      map(eventos => eventos.map(e => this.mapearEvento(e)))
     );
   }
 
@@ -467,9 +467,7 @@ export class EventoService {
         evento.preco ?? 0,
 
       imagem:
-        this.normalizarImagem(
-          evento.capa || evento.banner
-        ),
+        this.normalizarImagem(evento.capa) || this.normalizarImagem(evento.banner),
 
       descricao:
         this.limparTexto(evento.descricao),

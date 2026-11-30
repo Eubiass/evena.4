@@ -57,6 +57,12 @@ export class CriarEvento implements OnInit, OnDestroy {
  private http=inject(HttpClient);auth=inject(AuthService);private route=inject(ActivatedRoute);private router=inject(Router);
  f=vazio(); categorias=signal<any[]>([]); artistas=signal<any[]>([]); erro=signal(''); aviso=signal(''); ocupado=signal(false); pronto=signal(false); id=Number(this.route.snapshot.paramMap.get('id'))||0; empresa=this.auth.getSessao()?.empresa; original:any;
  capa:File|null=null; banner:File|null=null; planta:File|null=null; galeria:File[]=[];
+ get capaPreview(): string {
+  return this.previews['capa'] || this.imagemUrl(this.f.capa) || '/nomeEvena.svg';
+ }
+ get destaquePreview(): string {
+  return this.previews['capa'] || this.imagemUrl(this.f.capa) || this.previews['banner'] || this.imagemUrl(this.f.banner) || '/nomeEvena.svg';
+ }
  imagemUrl=imagemUrl; estados=ESTADOS_BR; recursos=COMODIDADES_EVENTO; nomeCategoria=nomeCategoria; revisao=false; novoArtista=''; resultadosArtistas=signal<ArtistaExterno[]>([]); buscandoArtistas=signal(false); mensagemArtistas=signal(''); private buscaArtistaId=0; private readonly cancelarBusca=new Subject<void>();  fotosArtistasCarregando=signal(false); cidades=signal<string[]>([]); private consultaCidade=0; previews:Record<string,string>={}; galeriaPreviews:string[]=[];
  get grupos(){const tipos=[...new Set(this.categorias().map(c=>nomeCategoria(c.tipo)))];return [...CATEGORIAS_EVENTO.filter(t=>tipos.includes(t)),...tipos.filter(t=>!CATEGORIAS_EVENTO.includes(t))].map(tipo=>({tipo,itens:this.categorias().filter(c=>nomeCategoria(c.tipo)===tipo).sort((a,b)=>a.estilo==='Geral'?-1:b.estilo==='Geral'?1:String(a.estilo).localeCompare(b.estilo,'pt-BR'))}));}
  get categoriasSelecionadas(){return this.categorias().filter(c=>this.f.categorias.includes(c.id)).map(c=>nomeCategoria(c.tipo)+(c.estilo==='Geral'?'':' · '+c.estilo)).join(', ');}

@@ -4,7 +4,7 @@
             (touchstart)="touchStart($event)" 
             (touchend)="touchEnd($event)">
 
-        <img [src]="listaBanner[index].imagem" class="imagem" [attr.alt]="'Destaque: ' + listaBanner[index].titulo">
+        <img [src]="listaBanner[index].imagem || fallbackBanner" class="imagem" [attr.alt]="'Destaque: ' + listaBanner[index].titulo" (error)="tratarErroImagemBanner($event)">
 
         <div class="layer"></div>
 

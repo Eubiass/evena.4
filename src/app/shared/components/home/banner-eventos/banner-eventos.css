@@ -9,19 +9,20 @@
 .banner-grande {
     position: relative;
     width: 90%;
-    height: 450px;
+    height: auto;
+    aspect-ratio: 1920 / 500;
     border-radius: 20px;
     overflow: hidden;
-    background-color: #000;
+    background-color: #211638;
     display: block;
 }
 
 .imagem {
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
     object-position: center;
-    transition: 0.5s ease;
+    transition: none;
     display: block;
     position: relative;
     z-index: 1; /* Mantido na base */
@@ -164,7 +165,6 @@
 }
 
 @media (min-width: 1025px) {
-    .banner-grande:hover .imagem { transform: scale(1.05); }
     .banner-grande:hover .layer { opacity: 1; }
     .banner-grande:hover .info { bottom: 0; opacity: 1; }
 }
@@ -175,7 +175,8 @@
 @media (max-width: 1024px) {
     .banner-grande {
         width: 100%;
-        height: 380px;
+        height: auto;
+        aspect-ratio: 16 / 10;
         border-radius: 0;
     }
 
@@ -264,6 +265,3 @@
 .banner-vazio p {
     font-family: var(--fonte-secundaria);
 }
-
-.banner-grande .imagem{object-fit:contain;background:#211638;}
-.banner-grande:hover .imagem{transform:none;}
