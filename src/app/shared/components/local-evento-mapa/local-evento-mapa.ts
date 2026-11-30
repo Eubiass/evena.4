@@ -1,7 +1,7 @@
 import { AfterViewInit, Component, ElementRef, EventEmitter, Input, OnChanges, OnDestroy, Output, SimpleChanges, ViewChild, ViewEncapsulation, signal } from '@angular/core';
 import * as L from 'leaflet/dist/leaflet-src.esm.js';
 import { mapsUrl } from '../../../config/api.config';
-import { EnderecoCep, normalizarCep, formatarCep, enderecoPostal, divergeEndereco, consultaMapa, resultadoMapa, numeroEndereco } from '../../../utils/cep-evento';
+import { EnderecoCep, normalizarCep, formatarCep, enderecoPostal, divergeEndereco, resultadoMapa, numeroEndereco, consultaRua, consultaPhoton, resultadoPhoton, consultaRegiao, resultadoRegiao } from '../../../utils/cep-evento';
 
 type Ponto = {latitude:number;longitude:number};
 
@@ -125,18 +125,22 @@ export class LocalEventoMapa implements AfterViewInit, OnChanges, OnDestroy {
     }
     throw new Error('CEP não encontrado ou consulta indisponível. Confira os oito dígitos e tente novamente.');
   }
+  private async buscarNominatim(params:URLSearchParams,signal:AbortSignal):Promise<any>{
+    const espera=Math.max(0,1100-(Date.now()-this.ultimaBuscaMapa));
+    if(espera)await new Promise(resolve=>setTimeout(resolve,espera));
+    if(signal.aborted)return [];
+    this.ultimaBuscaMapa=Date.now();
+    try{const r=await fetch('https://nominatim.openstreetmap.org/search?'+params.toString(),{signal:AbortSignal.any([signal,AbortSignal.timeout(8000)]),referrerPolicy:'origin'});return r.ok?await r.json():[];}catch{return [];}
+  }
   private async consultarMapa(d:EnderecoCep,numero:string,signal:AbortSignal):Promise<Ponto|null>{
     const chave=d.cep+'|'+numero;
     const cache=this.cacheMapa.get(chave);if(cache)return cache;
-    const espera=Math.max(0,1100-(Date.now()-this.ultimaBuscaMapa));
-    if(espera)await new Promise(resolve=>setTimeout(resolve,espera));
-    if(signal.aborted)return null;
-    this.ultimaBuscaMapa=Date.now();
-    const url='https://nominatim.openstreetmap.org/search?'+consultaMapa(d,numero).toString();
-    const resp=await fetch(url,{signal:AbortSignal.any([signal,AbortSignal.timeout(12000)]),referrerPolicy:'origin'});
-    if(!resp.ok)throw new Error('O serviço de localização está indisponível.');
-    const p=resultadoMapa(await resp.json(),d,numero);
-    if(p)this.cacheMapa.set(chave,p);
+    let p=resultadoMapa(await this.buscarNominatim(consultaRua(d,numero),signal),d,numero);
+    if(!p&&!signal.aborted){
+      try{const r=await fetch('https://photon.komoot.io/api/?'+consultaPhoton(d,numero).toString(),{signal:AbortSignal.any([signal,AbortSignal.timeout(8000)]),referrerPolicy:'origin'});if(r.ok)p=resultadoPhoton(await r.json(),d,numero);}catch{}
+    }
+    if(!p&&numero&&!signal.aborted)p=resultadoMapa(await this.buscarNominatim(consultaRua(d,''),signal),d,numero);
+    if(p&&!signal.aborted)this.cacheMapa.set(chave,p);
     return p;
   }
   async buscarCep(){
@@ -161,9 +165,14 @@ export class LocalEventoMapa implements AfterViewInit, OnChanges, OnDestroy {
       if(!dados.rua)throw new Error('Este CEP identifica uma região sem rua específica.');
       const numero=numeroEndereco(this.endereco,dados.rua);
       let p=await this.consultarMapa(dados,numero,ctrl.signal);
-      if(!p&&numero&&!ctrl.signal.aborted)p=await this.consultarMapa(dados,'',ctrl.signal);
       if(ctrl.signal.aborted||!this.vivo)return;
-      if(!p)throw new Error('O CEP foi encontrado, mas não conseguimos localizar a rua com segurança no mapa.');
+      if(!p){
+        let regiao=resultadoRegiao(await this.buscarNominatim(consultaRegiao(dados),ctrl.signal),dados);
+        if(!regiao&&dados.bairro&&!ctrl.signal.aborted)regiao=resultadoRegiao(await this.buscarNominatim(consultaRegiao({...dados,bairro:''}),ctrl.signal),dados);
+        if(ctrl.signal.aborted||!this.vivo)return;
+        if(regiao){this.mapa.setView([regiao.ponto.latitude,regiao.ponto.longitude],regiao.zoom);this.aviso.set('Mapa aproximado para a região do CEP. A rua exata não foi encontrada. Navegue até o local e confirme o ponto.');return;}
+        throw new Error('O CEP foi encontrado, mas os serviços de mapa não localizaram a rua ou a região.');
+      }
       const ponto=L.latLng(p.latitude,p.longitude);this.mapa.setView(ponto,17);this.marcar(ponto,false);
       this.aviso.set('Rua localizada pelo endereço do CEP. Ajuste o marcador até o ponto exato do evento e confirme.');
     }catch(e:unknown){if(!ctrl.signal.aborted&&this.vivo){this.erro.set((e instanceof Error&&e.name!=='TimeoutError'&&e.name!=='TypeError'?e.message:'A consulta demorou ou ficou indisponível.')+' Você pode navegar pelo mapa ou conferir o endereço no Google Maps.');this.aviso.set('Nenhuma nova posição foi selecionada automaticamente.');}}

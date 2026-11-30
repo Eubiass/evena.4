@@ -21,7 +21,7 @@ export class CriarEvento implements OnInit, OnDestroy {
  capa:File|null=null; banner:File|null=null; planta:File|null=null; galeria:File[]=[];
  imagemUrl=imagemUrl; estados=ESTADOS_BR; recursos=COMODIDADES_EVENTO; nomeCategoria=nomeCategoria; revisao=false; novoArtista=''; cidades=signal<string[]>([]); private consultaCidade=0; previews:Record<string,string>={}; galeriaPreviews:string[]=[];
  get grupos(){const tipos=[...new Set(this.categorias().map(c=>nomeCategoria(c.tipo)))];return [...CATEGORIAS_EVENTO.filter(t=>tipos.includes(t)),...tipos.filter(t=>!CATEGORIAS_EVENTO.includes(t))].map(tipo=>({tipo,itens:this.categorias().filter(c=>nomeCategoria(c.tipo)===tipo).sort((a,b)=>a.estilo==='Geral'?-1:b.estilo==='Geral'?1:String(a.estilo).localeCompare(b.estilo,'pt-BR'))}));}
- get categoriasSelecionadas(){return this.categorias().filter(c=>this.f.categorias.includes(c.id)).map(c=>nomeCategoria(c.tipo)+' · '+c.estilo).join(', ');}
+ get categoriasSelecionadas(){return this.categorias().filter(c=>this.f.categorias.includes(c.id)).map(c=>nomeCategoria(c.tipo)+(c.estilo==='Geral'?'':' · '+c.estilo)).join(', ');}
  get atracoesSelecionadas(){return [...this.artistas().filter(a=>this.f.artistas.includes(a.id)).map(a=>a.nome),...this.f.nomesArtistas];}
  alternarCategoria(id:number,marcado:boolean){this.f.categorias=marcado?[...new Set([...this.f.categorias,id])]:this.f.categorias.filter(c=>c!==id);this.salvarRascunho();}
  recursoMarcado(r:string){return this.f.comodidades.split(',').map(x=>x.trim().toLowerCase()).includes(r.toLowerCase());}
