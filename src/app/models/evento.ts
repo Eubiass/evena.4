@@ -18,12 +18,14 @@ export interface Evento {
   preco: number;
   imagem: string;
   descricao?: string;
+  informacoesAdicionais?: string;
 
   horario: string;
   horarioAbertura?: string;
   dataExibicao: string;
 
   datasOcorrencia: string[];
+  sessoes?: {dataHora:string;dataHoraFim:string|null}[];
   diasDetalhados?: DiaFestival[];
 
   intervalo?: {
@@ -44,11 +46,18 @@ export interface Evento {
   distancia?: number;
 
   categoria: string;
+  categorias?: string[];
+  comodidades?: string[];
+  perguntas?: {id:number;pergunta:string;resposta:string}[];
   artista?: string[];
 
   linkCompra?: string;
   classificacao?: string;
   organizadorNome?: string;
+  organizadorPerfilId?: number;
+  organizadorFoto?: string;
+  organizadorVerificado?: boolean;
+  organizadorRedes?: {tipo:string;link:string}[];
 
   acessibilidade?: boolean;
   estacionamento?: boolean;

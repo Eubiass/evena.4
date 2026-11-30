@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { map, Observable, of, switchMap } from 'rxjs';
 
+import { nomeCategoria } from '../utils/catalogo-eventos';
 import { API_URL } from '../config/api.config';
 import { DiaFestival, Evento } from '../models/evento';
 
@@ -39,11 +40,13 @@ export interface EventoResponse {
   destaqueManual?: boolean;
   visualizacoes?: number;
   statusEvento?: string;
+  informacoesAdicionais?: string;
   linkVerificado?: boolean;
   googleMapsUrl?: string;
   imagens?: string[];
   planta?: string;
   dataHoraFim?: string;
+  datasDetalhadas?: DataEventoDetalhadaResponse[];
   linkIngresso?: string;
   linkTransmissao?: string | null;
   comodidades?: string[];
@@ -57,8 +60,14 @@ export interface EventoResponse {
   link?: string;
   empresaId: number;
   empresaNome: string;
+  organizadorPerfilId?: number;
+  organizadorFoto?: string;
+  organizadorVerificado?: boolean;
+  organizadorRedes?: {tipo:string;link:string}[];
   datas?: Array<string | DataEventoResponse>;
   categoria?: string | null;
+  categorias?: {id:number;tipo:string;estilo:string}[];
+  perguntas?: {id:number;pergunta:string;resposta:string}[];
   local?: string | null;
   endereco?: string | null;
   cidade?: string | null;
@@ -440,6 +449,7 @@ export class EventoService {
     return {
       id: evento.id,
       statusEvento: evento.statusEvento,
+      informacoesAdicionais: evento.informacoesAdicionais,
       linkVerificado: evento.linkVerificado,
       googleMapsUrl: evento.googleMapsUrl,
       galeria: (evento.imagens ?? []).map(i => this.normalizarImagem(i)),
@@ -468,6 +478,7 @@ export class EventoService {
 
       datasOcorrencia:
         datas,
+      sessoes: evento.datasDetalhadas,
 
       diasDetalhados:
         this.criarDiasDetalhados(datas),
@@ -498,7 +509,10 @@ export class EventoService {
         evento.longitude ?? 0,
 
       categoria:
-        evento.categoria ?? '',
+        nomeCategoria(evento.categoria ?? ''),
+      categorias: [...new Set((evento.categorias ?? []).flatMap(c=>nomeCategoria(c.estilo)==='Gastronomia'?[nomeCategoria(c.tipo),'Gastronomia']:[nomeCategoria(c.tipo)]))],
+      comodidades: evento.comodidades ?? [],
+      perguntas: evento.perguntas ?? [],
 
       artista:
         evento.artistas ?? [],
@@ -511,6 +525,10 @@ export class EventoService {
 
       organizadorNome:
         evento.empresaNome ?? '',
+      organizadorPerfilId: evento.organizadorPerfilId,
+      organizadorFoto: this.normalizarImagem(evento.organizadorFoto),
+      organizadorVerificado: evento.organizadorVerificado,
+      organizadorRedes: evento.organizadorRedes ?? [],
 
       online:
         !!evento.linkTransmissao

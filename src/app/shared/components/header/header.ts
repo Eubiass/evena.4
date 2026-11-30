@@ -126,6 +126,7 @@ export class Header implements OnInit, OnDestroy {
     this.rotaPerfil = '/login';
   }
 
+  get possuiEmpresa(){return !!this.authService.getSessao();}
   private configurarUsuario(usuario: PerfilResponse): void {
     this.usuarioAutenticado = true;
     this.tipoConta = 'usuario';

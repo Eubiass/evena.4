@@ -1,3 +1,4 @@
+import { CATEGORIAS_EVENTO } from '../../../../utils/catalogo-eventos';
 import { Component, OnInit, OnDestroy, ViewChild, ElementRef, AfterViewInit, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FiltroEventosService } from '../../../../services/filtros/filtro-eventos-service';
@@ -15,7 +16,7 @@ export class CategoriasNav implements OnInit, AfterViewInit, OnDestroy {
   // Emissor de evento para avisar ao AllEvents qual categoria foi clicada
   @Output() categoriaSelecionada = new EventEmitter<string>();
 
-  public categorias: string[] = ['Todos', 'Música', 'Teatro', 'Educação', 'Infantil', 'Tecnologia', 'Gastronomia', 'Esportes', 'Festival', 'Workshop', 'Stand-up', 'Networking'];
+  public categorias: string[] = ['Todos', ...CATEGORIAS_EVENTO];
   public categoriaAtiva: string = 'Todos';
   
   public podeScrollEsquerda = false;

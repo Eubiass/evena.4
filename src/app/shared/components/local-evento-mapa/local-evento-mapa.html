@@ -1,0 +1,26 @@
+<section class="evena-local-picker" aria-labelledby="mapa-evento-titulo">
+  <h3 id="mapa-evento-titulo">Marque o local do evento</h3>
+  <p id="mapa-evento-ajuda">Busque pelo CEP para aproximar o mapa. Clique ou toque no ponto exato do evento. Você também pode navegar com as setas do teclado ou os botões abaixo e selecionar o centro do mapa.</p>
+  <div class="evena-map-actions">
+    <button type="button" class="v4-primary" (click)="buscarCep()" [disabled]="buscando()||!pronto()">{{buscando()?'Buscando…':'Buscar pelo CEP'}}</button>
+    <a class="v4-secondary" [href]="linkGoogle" target="_blank" rel="noopener noreferrer">Conferir endereço no Google Maps ↗</a>
+  </div>
+  @if(referencia()){<p><strong>Referência do CEP:</strong> {{referencia()}}. A posição é aproximada, não necessariamente o número do imóvel.</p>}
+  <div class="evena-map-frame"><div #mapa class="evena-map-canvas" role="region" aria-label="Mapa interativo para selecionar o local" aria-describedby="mapa-evento-ajuda" tabindex="0"></div><span class="evena-map-crosshair" aria-hidden="true">+</span></div>
+  <div class="evena-map-actions" role="group" aria-label="Navegação do mapa">
+    <button type="button" class="v4-secondary" (click)="aproximar()" [disabled]="!pronto()||zoom()>=19" aria-label="Aproximar mapa">+ Aproximar</button>
+    <button type="button" class="v4-secondary" (click)="afastar()" [disabled]="!pronto()||zoom()<=3" aria-label="Afastar mapa">− Afastar</button>
+    <button type="button" class="v4-secondary" (click)="mover('norte')" [disabled]="!pronto()" aria-label="Mover mapa para o norte">↑ Norte</button>
+    <button type="button" class="v4-secondary" (click)="mover('sul')" [disabled]="!pronto()" aria-label="Mover mapa para o sul">↓ Sul</button>
+    <button type="button" class="v4-secondary" (click)="mover('oeste')" [disabled]="!pronto()" aria-label="Mover mapa para o oeste">← Oeste</button>
+    <button type="button" class="v4-secondary" (click)="mover('leste')" [disabled]="!pronto()" aria-label="Mover mapa para o leste">→ Leste</button>
+    <button type="button" class="v4-secondary" (click)="marcarCentro()" [disabled]="!pronto()||zoom()<15">Selecionar centro do mapa</button>
+  </div>
+  @if(erro()){<p role="alert" class="v4-error">{{erro()}}</p>}
+  <p role="status" aria-live="polite" [class.evena-map-confirmed]="confirmado()">{{aviso()}}</p>
+  @if(zoom()<15){<p>Aproxime até o nível das ruas para marcar o local.</p>}
+  <div class="evena-map-actions">
+    <button type="button" class="v4-primary" (click)="confirmar()" [disabled]="!candidato()||confirmado()||zoom()<15">{{confirmado()?'✓ Local confirmado':'Confirmar localização'}}</button>
+    @if(candidato()){<button type="button" class="v4-secondary" (click)="remover()">Remover seleção</button>}
+  </div>
+</section>

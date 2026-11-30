@@ -1,3 +1,4 @@
+import { chaveCategoria } from '../../utils/catalogo-eventos';
 import { Injectable } from '@angular/core';
 import {
   BehaviorSubject,
@@ -124,23 +125,14 @@ export class FiltroEventosService {
 
           if (filtroData) {
 
-            const existeNaLista =
-              evento.datasOcorrencia?.includes(filtroData);
-
-            const existeNoIntervalo =
-              evento.intervalo &&
-              filtroData >= evento.intervalo.inicio &&
-              filtroData <= evento.intervalo.fim;
-
-            matchData =
-              !!(existeNaLista || existeNoIntervalo);
+            matchData = evento.sessoes?.length ? evento.sessoes.some(d=>filtroData>=d.dataHora.slice(0,10)&&filtroData<=(d.dataHoraFim||d.dataHora).slice(0,10)) : evento.datasOcorrencia.some(d=>d.slice(0,10)===filtroData);
           }
 
 
           // 5. CATEGORIA
           const matchCategoria =
-            filtros.categoria === 'Todos' ||
-            evento.categoria === filtros.categoria;
+            ['todos','todas',''].includes(chaveCategoria(filtros.categoria)) ||
+            [evento.categoria,...(evento.categorias||[])].some(c=>chaveCategoria(c)===chaveCategoria(filtros.categoria));
 
 
           // 6. ESTADO

@@ -21,7 +21,7 @@ import { Footer } from '../../shared/components/footer/footer';
         @if(!secaoImagem){
           <div class="v4-grid">
             <label>Nome<input name="nome" [(ngModel)]="f.nome" required></label>
-            <label>Nome de exibição<input name="exibicao" [(ngModel)]="f.nomeExibicao"></label>
+            <label>Nome de exibição<input name="exibicao" [(ngModel)]="f.nomeExibicao" maxlength="100"></label>
             <label>Arroba<input name="arroba" [(ngModel)]="f.arroba" required maxlength="50"><small>Alterável a cada 30 dias.</small></label>
             <label>Telefone<input name="telefone" [(ngModel)]="f.telefone"></label>
           </div>
@@ -44,6 +44,7 @@ import { Footer } from '../../shared/components/footer/footer';
       </fieldset>
     </form>
     @if(!secaoImagem){
+      @if(auth.getSessao()?.empresa?.validada){<section class="v4-panel"><h2>Site e redes sociais da empresa</h2><p>Os links serão públicos na página dos seus eventos. Informe URLs HTTPS completas.</p>@if(redesErro()){<p class="v4-error" role="alert">{{redesErro()}}</p>}@if(redesAviso()){<p class="v4-note">{{redesAviso()}}</p>}@if(redesProntas()){<form (ngSubmit)="salvarRedes()"><div class="v4-grid">@for(t of redesTipos;track t){<label>{{t}}<input type="url" [name]="t" [(ngModel)]="redes[t]" maxlength="500" placeholder="https://"></label>}</div><button class="v4-primary" [disabled]="ocupado()">Salvar links</button></form>}@else{<button type="button" class="v4-secondary" (click)="carregarRedes()">Carregar links</button>}</section>}
       <section class="v4-panel"><h2>Alterar senha</h2>
         <form (ngSubmit)="trocarSenha()">
           <label>Senha atual<input name="atual" type="password" autocomplete="current-password" [(ngModel)]="atual" required></label>
@@ -65,8 +66,9 @@ export class EditarPerfil implements OnInit, OnDestroy {
   secaoImagem:'foto'|'banner'|null=null;
   pronto=signal(false); carregando=signal(true); ocupado=signal(false); erro=signal(''); aviso=signal('');
   atual=''; nova=''; imagemUrl=imagemUrl;
+  redesTipos=['SITE','INSTAGRAM','FACEBOOK','X','TIKTOK','YOUTUBE','LINKEDIN','DISCORD','WHATSAPP']; redes:Record<string,string>={}; redesProntas=signal(false); redesErro=signal(''); redesAviso=signal('');
   get titulo(){return this.secaoImagem==='foto'?'Alterar foto do perfil':this.secaoImagem==='banner'?'Alterar banner do perfil':'Editar perfil';}
-  get rotaVoltar(){return this.auth.getSessao()&&!this.auth.isAdmin?'/perfil-organizador':'/perfil-usuario';}
+  get rotaVoltar(){return this.auth.getSessao()?.empresa?'/perfil-organizador':'/perfil-usuario';}
   async ngOnInit(){
     const secao=this.route.snapshot.queryParamMap.get('secao');
     this.secaoImagem=secao==='foto'||secao==='banner'?secao:null;
@@ -101,6 +103,8 @@ export class EditarPerfil implements OnInit, OnDestroy {
     }catch(e:any){this.erro.set(e.error?.erro||e.message||'Não foi possível salvar.');}
     finally{this.ocupado.set(false);}
   }
+ async carregarRedes(){const empresa=this.auth.getSessao()?.empresa;if(!empresa?.validada)return;try{const lista=await firstValueFrom(this.http.get<{tipo:string;link:string}[]>(API_URL+'/empresas/'+empresa.id+'/redes-sociais'));this.redes=Object.fromEntries(lista.map(r=>[r.tipo,r.link]));this.redesProntas.set(true);}catch{this.redesErro.set('Não foi possível carregar as redes da empresa.');}}
+ async salvarRedes(){const empresa=this.auth.getSessao()?.empresa;if(!empresa?.validada||!this.redesProntas()||this.ocupado())return;this.ocupado.set(true);this.redesErro.set('');this.redesAviso.set('');try{const dados=this.redesTipos.filter(t=>this.redes[t]?.trim()).map(tipo=>({tipo,link:this.redes[tipo].trim()}));await firstValueFrom(this.http.put(API_URL+'/empresas/'+empresa.id+'/redes-sociais',dados));this.redesAviso.set('Links públicos da empresa atualizados.');}catch(e:any){this.redesErro.set(e.error?.erro||'Não foi possível salvar os links.');}finally{this.ocupado.set(false);}}
   async trocarSenha(){
     if(this.ocupado()||this.secaoImagem)return;this.ocupado.set(true);this.erro.set('');
     try{await firstValueFrom(this.http.post(API_URL+'/perfis/me/alterar-senha',{senhaAtual:this.atual,novaSenha:this.nova}));this.atual=this.nova='';this.auth.logout();await this.router.navigate(['/login']);}

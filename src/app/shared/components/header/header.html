@@ -32,13 +32,14 @@
       </a>
 
       <a class="btn_nav_bar" routerLink="/perfis" routerLinkActive="ativo">Pessoas</a>
-      @if (usuarioAutenticado && tipoConta === 'organizador') {
+      @if (usuarioAutenticado && possuiEmpresa) {
         <a
           class="btn_nav_bar"
           routerLink="/criar-evento"
           routerLinkActive="ativo">
           Organize seu evento
         </a>
+        @if(tipoConta==='usuario'){<a class="btn_nav_bar" routerLink="/perfil-organizador">Minha empresa</a>}
       }
     }
   </nav>
@@ -184,12 +185,13 @@
         <a routerLink="/perfis" (click)="fecharMenu()">Pessoas</a>
         @if (usuarioAutenticado) {
 
-          @if (tipoConta === 'organizador') {
+          @if (possuiEmpresa) {
             <a
               routerLink="/criar-evento"
               (click)="fecharMenu()">
               Organize seu evento
             </a>
+            @if(tipoConta==='usuario'){<a routerLink="/perfil-organizador" (click)="fecharMenu()">Minha empresa</a>}
           }
 
           <a

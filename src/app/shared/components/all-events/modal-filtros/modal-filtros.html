@@ -24,14 +24,11 @@
           <label for="estado">Estado (UF)</label>
           <select id="estado" [(ngModel)]="filtrosLocal.estado">
             <option value="">Todos os Estados</option>
-            <option value="SP">São Paulo (SP)</option>
-            <option value="RJ">Rio de Janeiro (RJ)</option>
-            <option value="MG">Minas Gerais (MG)</option>
-            <option value="PR">Paraná (PR)</option>
-            <option value="RS">Rio Grande do Sul (RS)</option>
+            @for(uf of estados;track uf){<option [value]="uf">{{uf}}</option>}
           </select>
         </div>
 
+        <div class="campo-filtro"><label for="categoria">Categoria</label><select id="categoria" [(ngModel)]="filtrosLocal.categoria"><option>Todos</option>@for(c of categorias;track c){<option>{{c}}</option>}</select></div>
         <!-- Preço -->
         <div class="campo-filtro">
           <label for="preco">Faixa de Preço</label>

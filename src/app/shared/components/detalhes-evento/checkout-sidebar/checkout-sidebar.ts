@@ -71,9 +71,10 @@ export class CheckoutSidebar implements OnChanges, OnDestroy {
     return {
       nome: this.evento?.organizadorNome
         || 'Organizador não informado',
-      foto: '',
-      verificado: false,
-      seguidores: 0
+      foto: this.evento?.organizadorFoto || '',
+      verificado: !!this.evento?.organizadorVerificado,
+      perfilId: this.evento?.organizadorPerfilId,
+      redes: this.evento?.organizadorRedes || []
     };
   }
 

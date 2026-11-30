@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, map, switchMap, tap, of, shareReplay, finalize, catchError, throwError, firstValueFrom, timeout } from 'rxjs';
 import { API_URL, imagemUrl } from '../config/api.config';
 export interface PerfilResponse { id:number; nome:string; email?:string; telefone?:string; dataCriacao?:string; foto?:string; banner?:string; descricao?:string; site?:string; arroba?:string; nomeExibicao?:string; role?:string; }
-export interface EmpresaResponse { id:number; cnpj?:string; nome:string; endereco?:string; setor?:string; perfil?:PerfilResponse; validada?:boolean; }
+export interface EmpresaResponse { id:number; cnpj?:string; nome:string; endereco?:string; setor?:string; perfil?:PerfilResponse; validada?:boolean; teste?:boolean; statusValidacao?:string; }
 export interface SessaoOrganizador { perfil:PerfilResponse; empresa:EmpresaResponse; }
 interface Tokens { accessToken:string; refreshToken:string; expiresIn:number; }
 @Injectable({providedIn:'root'})
@@ -43,7 +43,7 @@ export class AuthService {
     return this.renovando;
   }
   private iniciar(r:PerfilResponse & Tokens):Observable<PerfilResponse>{this.limpar();this.guardarTokens(r);const {accessToken,refreshToken,expiresIn,...perfil}=r;this.perfil=perfil;return this.atualizarSessao();}
-  atualizarSessao():Observable<PerfilResponse>{return this.http.get<PerfilResponse & {empresa?:{id:number;validada:boolean}}>(`${API_URL}/perfis/me`).pipe(switchMap(r=>{const {empresa,...perfil}=r;this.perfil={...perfil,email:perfil.email||this.perfil?.email,foto:imagemUrl(perfil.foto),banner:imagemUrl(perfil.banner)};if(!empresa){this.empresa=null;return of(this.perfil);}return this.http.get<EmpresaResponse[]>(`${API_URL}/empresas`).pipe(map(lista=>{this.empresa={...(lista.find(x=>x.id===empresa.id)||(this.empresa?.id===empresa.id?this.empresa:{id:empresa.id,nome:perfil.nome})),validada:empresa.validada};return this.perfil!;}));}));}
+  atualizarSessao():Observable<PerfilResponse>{return this.http.get<PerfilResponse & {empresa?:{id:number;validada:boolean}}>(`${API_URL}/perfis/me`).pipe(switchMap(r=>{const {empresa,...perfil}=r;this.perfil={...perfil,email:perfil.email||this.perfil?.email,foto:imagemUrl(perfil.foto),banner:imagemUrl(perfil.banner)};if(!empresa){this.empresa=null;return of(this.perfil);}return this.http.get<EmpresaResponse>(`${API_URL}/empresas/${empresa.id}/dados`).pipe(map(dados=>{this.empresa=dados;return this.perfil!;}));}));}
   cadastrarUsuario(dados:{nome:string;email:string;senha:string;arroba?:string}):Observable<PerfilResponse>{return this.http.post<PerfilResponse & Tokens>(`${API_URL}/perfis/cadastrar`,{...dados,email:dados.email.trim().toLowerCase()}).pipe(switchMap(r=>this.iniciar(r)));}
   loginGoogle(credential:string,senha?:string):Observable<PerfilResponse>{return this.http.post<PerfilResponse & Tokens>(`${API_URL}/auth/google/autenticar`,{credential,senha}).pipe(switchMap(r=>this.iniciar(r)));}
   loginUsuario(email:string,senha:string):Observable<PerfilResponse>{return this.http.post<PerfilResponse & Tokens>(`${API_URL}/perfis/autenticar`,{email:email.trim().toLowerCase(),senha}).pipe(switchMap(r=>this.iniciar(r)));}

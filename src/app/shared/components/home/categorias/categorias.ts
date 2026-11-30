@@ -30,7 +30,9 @@ export class Categorias implements AfterViewInit, OnDestroy {
     { id: 7, nome: "Tecnologia", icone: 'categorias/tech.png' },
     { id: 8, nome: "Gastronomia", icone: 'categorias/gastronomia.png' },
     { id: 9, nome: "Esportes", icone: 'categorias/esportes.png' },
-    { id: 10, nome: "Workshop", icone: 'categorias/games.png' }
+    { id: 10, nome: "Workshop", icone: 'categorias/games.png' },
+    { id: 11, nome: "Cultura", icone: 'categorias/teatro.png' },
+    { id: 12, nome: "Stand-up", icone: 'categorias/teatro.png' }
   ];
 
   @ViewChild('carousel') carousel!: ElementRef<HTMLElement>;

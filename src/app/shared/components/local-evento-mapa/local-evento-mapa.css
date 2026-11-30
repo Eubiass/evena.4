@@ -1,0 +1,13 @@
+.evena-local-picker{margin:1.25rem 0;padding:1rem;border:1px solid #d9cce8;border-radius:12px;background:#faf8fc;min-width:0;color:#2f1a67}
+.evena-local-picker h3{margin:0 0 .6rem;font-size:1.15rem}
+.evena-local-picker p{line-height:1.5;overflow-wrap:anywhere}
+.evena-map-frame{position:relative;isolation:isolate;margin:1rem 0;border:1px solid #a596be;border-radius:10px;overflow:hidden}
+.evena-map-canvas{width:100%;height:clamp(280px,48vh,460px);z-index:0;background:#e8e7ec}
+.evena-map-crosshair{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:500;pointer-events:none;font:700 32px/1 Arial,sans-serif;color:#321969;text-shadow:0 0 3px white,0 0 3px white}
+.evena-location-pin span{display:block;width:28px;height:28px;border-radius:50% 50% 50% 0;background:#422080;transform:rotate(-45deg);border:3px solid white;box-shadow:0 2px 5px #0006;position:relative}
+.evena-location-pin span:after{content:'';position:absolute;left:7px;top:7px;width:8px;height:8px;background:#75df49;border-radius:50%}
+.evena-map-actions{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin:.6rem 0}
+.evena-map-actions button,.evena-map-actions a{min-height:44px;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere}
+.evena-local-picker :focus-visible{outline:3px solid #6d39af;outline-offset:3px}
+.evena-local-picker .evena-map-confirmed{color:#245c24;background:#e5f7dd;padding:.75rem;border-radius:8px;font-weight:600}
+@media(max-width:600px){.evena-local-picker{padding:.75rem}.evena-map-actions button,.evena-map-actions a{flex:1 1 auto;text-align:center}.evena-map-canvas{height:320px}}

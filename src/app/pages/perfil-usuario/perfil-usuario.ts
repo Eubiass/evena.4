@@ -72,7 +72,7 @@ export class PerfilUsuario implements OnInit {
   }
 
   get nomeUsuario(): string {
-    return this.usuario?.nome || 'Usuário';
+    return this.usuario?.nomeExibicao || this.usuario?.nome || 'Usuário';
   }
 
   get arrobaUsuario(): string {

@@ -5,9 +5,11 @@ import {
   Output
 } from '@angular/core';
 
+import { RouterLink } from '@angular/router';
+
 @Component({
   selector: 'app-organizer-card',
-  imports: [],
+  imports: [RouterLink],
   templateUrl: './organizer-card.html',
   styleUrl: './organizer-card.css'
 })

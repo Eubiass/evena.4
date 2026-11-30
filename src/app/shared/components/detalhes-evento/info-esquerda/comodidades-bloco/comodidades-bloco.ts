@@ -8,4 +8,5 @@ import { Component, Input } from "@angular/core";
 })
 export class ComodidadesBloco {
   @Input() evento: any;
+  get extras():string[]{return (this.evento?.comodidades||[]).filter((x:string)=>!/acessibilidade|estacionamento|wi.?fi/i.test(x));}
 }

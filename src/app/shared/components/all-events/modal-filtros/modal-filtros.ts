@@ -1,3 +1,4 @@
+import { ESTADOS_BR, CATEGORIAS_EVENTO } from '../../../../utils/catalogo-eventos';
 import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from "@angular/core";
 import { FiltroEventosService, Filtros } from "../../../../services/filtros/filtro-eventos-service";
 import { CommonModule } from "@angular/common";
@@ -10,6 +11,7 @@ import { FormsModule } from "@angular/forms";
   styleUrl: "./modal-filtros.css",
 })
 export class ModalFiltros implements OnChanges{
+  estados=ESTADOS_BR; categorias=CATEGORIAS_EVENTO;
   @Input() aberto = false;
   @Input() filtrosIniciais!: Filtros;
 

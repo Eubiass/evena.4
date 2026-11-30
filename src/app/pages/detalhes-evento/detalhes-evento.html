@@ -22,6 +22,8 @@
           (diaAlteradoNoBloco)="mudarDia($event)"
         >
         </app-info-esquerda>
+        @if(evento.informacoesAdicionais){<section class="v4-panel"><h2>Informações adicionais</h2><p style="white-space:pre-wrap;overflow-wrap:anywhere">{{evento.informacoesAdicionais}}</p></section>}
+        @if(evento.perguntas?.length){<section class="v4-panel"><h2>Perguntas frequentes</h2>@for(p of evento.perguntas;track p.id){<details><summary>{{p.pergunta}}</summary><p>{{p.resposta}}</p></details>}</section>}
         @if(evento.planta){<section class="v4-panel"><h2>Mapa interno do evento</h2><a [href]="evento.planta" target="_blank" rel="noopener noreferrer"><img class="evento-planta" [src]="evento.planta" alt="Planta do evento"></a></section>}
         @if(hotelUrl){<app-hoteis [lat]="evento.lat" [lng]="evento.lng" [linkMaps]="hotelUrl"/>}
 

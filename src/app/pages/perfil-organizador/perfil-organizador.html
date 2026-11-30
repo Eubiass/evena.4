@@ -35,7 +35,7 @@
             {{ empresa?.nome }}
           </h1>
 
-          @if(empresa?.validada){<i class="bi bi-patch-check-fill verificado" aria-label="Empresa verificada"></i>}@else{<small> CNPJ pendente de validação</small>}
+          @if(empresa?.teste){<small>Organizador de teste</small>}@else if(empresa?.validada){<i class="bi bi-patch-check-fill verificado" aria-label="Empresa aprovada"></i>}@else{<small>{{empresa?.statusValidacao==='REJEITADA'?'Empresa rejeitada':empresa?.statusValidacao==='REVOGADA'?'Autorização revogada':'CNPJ pendente de validação'}}</small>}
 
         </div>
 
@@ -46,7 +46,7 @@
         }
 
         <strong class="categoria">
-          Eventos • entretenimento
+          {{empresa?.setor || 'Eventos'}}
         </strong>
 
         <p class="descricao">
@@ -93,6 +93,7 @@
           Editar perfil
         </a>
 
+        @if(!empresa?.teste){<a class="editar-perfil" routerLink="/cadastrar-empresa">Editar dados da empresa</a>}
         <button
           type="button"
           class="botao-sair"
@@ -114,15 +115,13 @@
           Eventos da empresa
         </h2>
 
-        @if (eventos.length) {
           <a
             routerLink="/criar-evento"
             class="criar-evento"
           >
             <i class="bi bi-plus-lg"></i>
-            Criar evento
+            {{empresa?.validada?'Criar evento':'Preparar rascunho'}}
           </a>
-        }
 
       </div>
 
