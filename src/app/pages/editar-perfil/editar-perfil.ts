@@ -36,8 +36,8 @@ import { Footer } from '../../shared/components/footer/footer';
             </label>
           }
           @if(secaoImagem!=='foto'){
-            <label>Banner do perfil<input type="file" accept="image/png,image/jpeg,image/webp" (change)="selecionar($event,'banner')"><small>PNG, JPG ou WebP de até 5 MB.</small>
-              @if(previews.banner||f.banner){<img class="v4-thumb" [src]="previews.banner||imagemUrl(f.banner)" alt="Prévia do banner">}
+            <label>Banner do perfil — recomendado: 1600 × 400 px (4:1)<input type="file" accept="image/png,image/jpeg,image/webp" (change)="selecionar($event,'banner')"><small>PNG, JPG ou WebP de até 5 MB. Escolha Preencher no editor para ocupar todo o banner sem deformar a imagem. Para preservar a arte inteira, escolha Encaixar.</small>
+              @if(previews.banner||f.banner){<img class="v4-thumb" [src]="previews.banner||imagemUrl(f.banner)" alt="Prévia do banner" style="width:100%;max-width:none;max-height:none;height:auto;aspect-ratio:4/1;object-fit:cover;background:#211638;display:block">}
             </label>
           }
         </div>

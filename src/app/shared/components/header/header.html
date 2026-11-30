@@ -32,6 +32,7 @@
       </a>
 
       <a class="btn_nav_bar" routerLink="/perfis" routerLinkActive="ativo">Pessoas</a>
+      @if(administrador){<a class="btn_nav_bar" routerLink="/admin" routerLinkActive="ativo">Administração</a>}
       @if (usuarioAutenticado && possuiEmpresa) {
         <a
           class="btn_nav_bar"
@@ -183,6 +184,7 @@
         </a>
 
         <a routerLink="/perfis" (click)="fecharMenu()">Pessoas</a>
+        @if(administrador){<a routerLink="/admin" (click)="fecharMenu()">Administração</a>}
         @if (usuarioAutenticado) {
 
           @if (possuiEmpresa) {

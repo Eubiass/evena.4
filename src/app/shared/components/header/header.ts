@@ -127,6 +127,7 @@ export class Header implements OnInit, OnDestroy {
   }
 
   get possuiEmpresa(){return !!this.authService.getSessao();}
+  get administrador(){return this.authService.isAdmin;}
   private configurarUsuario(usuario: PerfilResponse): void {
     this.usuarioAutenticado = true;
     this.tipoConta = 'usuario';

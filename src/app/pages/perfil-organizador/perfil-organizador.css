@@ -597,4 +597,4 @@
     grid-template-columns: 1fr;
   }
 }
-.capa{background-size:contain;background-repeat:no-repeat;background-position:center;background-color:#211638;}
+.capa{width:100%;height:auto;aspect-ratio:4 / 1;background-size:cover;background-repeat:no-repeat;background-position:center;background-color:#211638;}
