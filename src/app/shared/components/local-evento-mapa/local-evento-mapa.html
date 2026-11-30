@@ -5,7 +5,8 @@
     <button type="button" class="v4-primary" (click)="buscarCep()" [disabled]="buscando()||!pronto()">{{buscando()?'Buscando…':'Buscar pelo CEP'}}</button>
     <a class="v4-secondary" [href]="linkGoogle" target="_blank" rel="noopener noreferrer">Conferir endereço no Google Maps ↗</a>
   </div>
-  @if(referencia()){<p><strong>Referência do CEP:</strong> {{referencia()}}. A posição é aproximada, não necessariamente o número do imóvel.</p>}
+  @if(referencia()){<p role="status"><strong>Endereço encontrado:</strong> {{referencia()}}. A posição no mapa pode ser aproximada.</p>}
+  @if(divergente()){<p role="alert" class="v4-error">O endereço do formulário não corresponde ao CEP ou está incompleto. Confira os dados antes de marcar o local.</p><div class="evena-map-actions"><button type="button" class="v4-secondary" (click)="usarEnderecoCep()">Usar endereço encontrado pelo CEP</button></div><p>Depois, complete o número do imóvel e clique novamente em Buscar pelo CEP.</p>}
   <div class="evena-map-frame"><div #mapa class="evena-map-canvas" role="region" aria-label="Mapa interativo para selecionar o local" aria-describedby="mapa-evento-ajuda" tabindex="0"></div><span class="evena-map-crosshair" aria-hidden="true">+</span></div>
   <div class="evena-map-actions" role="group" aria-label="Navegação do mapa">
     <button type="button" class="v4-secondary" (click)="aproximar()" [disabled]="!pronto()||zoom()>=19" aria-label="Aproximar mapa">+ Aproximar</button>
@@ -21,7 +22,7 @@
   <p role="status" aria-live="polite" [class.evena-map-confirmed]="confirmado()">{{aviso()}}</p>
   @if(zoom()<15){<p>Aproxime até o nível das ruas para marcar o local.</p>}
   <div class="evena-map-actions">
-    <button type="button" class="v4-primary" (click)="confirmar()" [disabled]="!candidato()||confirmado()||zoom()<15">{{confirmado()?'✓ Local confirmado':'Confirmar localização'}}</button>
+    <button type="button" class="v4-primary" (click)="confirmar()" [disabled]="!candidato()||confirmado()||zoom()<15||divergente()||buscando()">{{confirmado()?'✓ Local confirmado':'Confirmar localização'}}</button>
     @if(candidato()){<button type="button" class="v4-secondary" (click)="remover()">Remover seleção</button>}
   </div>
 </section>

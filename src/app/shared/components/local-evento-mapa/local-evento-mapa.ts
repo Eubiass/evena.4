@@ -1,6 +1,7 @@
 import { AfterViewInit, Component, ElementRef, EventEmitter, Input, OnChanges, OnDestroy, Output, SimpleChanges, ViewChild, ViewEncapsulation, signal } from '@angular/core';
 import * as L from 'leaflet/dist/leaflet-src.esm.js';
 import { mapsUrl } from '../../../config/api.config';
+import { EnderecoCep, normalizarCep, formatarCep, enderecoPostal, divergeEndereco, consultaMapa, resultadoMapa, numeroEndereco } from '../../../utils/cep-evento';
 
 type Ponto = {latitude:number;longitude:number};
 
@@ -13,6 +14,7 @@ export class LocalEventoMapa implements AfterViewInit, OnChanges, OnDestroy {
   @Input() latitude:number|null=null;
   @Input() longitude:number|null=null;
   @Output() localConfirmado=new EventEmitter<Ponto|null>();
+  @Output() enderecoEscolhido=new EventEmitter<EnderecoCep>();
   @ViewChild('mapa',{static:true}) mapaEl!:ElementRef<HTMLDivElement>;
   private mapa?:L.Map;
   private resize?:ResizeObserver;
@@ -20,7 +22,11 @@ export class LocalEventoMapa implements AfterViewInit, OnChanges, OnDestroy {
   private camada?:L.TileLayer;
   private marcador?:L.Marker;
   private consulta?:AbortController;
-  private cache=new Map<string,{ponto:Ponto;endereco:string}>();
+  private cache=new Map<string,EnderecoCep>();
+  private cacheMapa=new Map<string,Ponto>();
+  private ultimaBuscaMapa=0;
+  dadosCep=signal<EnderecoCep|null>(null);
+  divergente=signal(false);
   private vivo=true;
   private ignorarLimpeza=false;
   candidato=signal<Ponto|null>(null);
@@ -74,7 +80,7 @@ export class LocalEventoMapa implements AfterViewInit, OnChanges, OnDestroy {
   }
   ngOnChanges(changes:SimpleChanges){
     if(changes['cep']||changes['endereco']||changes['cidade']||changes['uf']){
-      this.consulta?.abort();this.buscando.set(false);this.referencia.set('');
+      this.consulta?.abort();this.buscando.set(false);this.referencia.set('');this.dadosCep.set(null);this.divergente.set(false);this.erro.set('');
       if(this.mapa&&this.latitude===null){this.candidato.set(null);this.marcador?.remove();this.marcador=undefined;this.confirmado.set(false);this.aviso.set('Endereço alterado. Selecione e confirme o local novamente.');}
     }
     if(this.mapa&&(changes['latitude']||changes['longitude'])){
@@ -102,28 +108,65 @@ export class LocalEventoMapa implements AfterViewInit, OnChanges, OnDestroy {
   }
   aproximar(){this.mapa?.zoomIn();}
   afastar(){this.mapa?.zoomOut();}
-  confirmar(){const p=this.candidato();if(!p||this.zoom()<15)return;this.confirmado.set(true);this.localConfirmado.emit(p);this.aviso.set('Localização confirmada.');}
+  confirmar(){const p=this.candidato();if(!p||this.zoom()<15||this.divergente()||this.buscando())return;this.confirmado.set(true);this.localConfirmado.emit(p);this.aviso.set('Localização confirmada.');}
   remover(){this.localConfirmado.emit(null);this.candidato.set(null);this.confirmado.set(false);this.marcador?.remove();this.marcador=undefined;this.aviso.set('Localização removida. Selecione um novo ponto.');}
+  usarEnderecoCep(){const d=this.dadosCep();if(d)this.enderecoEscolhido.emit(d);}
+  private async consultarPostal(cep:string,signal:AbortSignal):Promise<EnderecoCep>{
+    const cache=this.cache.get(cep);if(cache)return cache;
+    const urls=[`https://viacep.com.br/ws/${cep}/json/`,`https://brasilapi.com.br/api/cep/v1/${cep}`];
+    for(const url of urls){
+      if(signal.aborted)throw new Error('Consulta cancelada.');
+      try{
+        const resp=await fetch(url,{signal:AbortSignal.any([signal,AbortSignal.timeout(8000)]),cache:'no-store'});
+        if(!resp.ok)continue;
+        const d=enderecoPostal(await resp.json(),cep);
+        if(d){this.cache.set(cep,d);return d;}
+      }catch{if(signal.aborted)throw new Error('Consulta cancelada.');}
+    }
+    throw new Error('CEP não encontrado ou consulta indisponível. Confira os oito dígitos e tente novamente.');
+  }
+  private async consultarMapa(d:EnderecoCep,numero:string,signal:AbortSignal):Promise<Ponto|null>{
+    const chave=d.cep+'|'+numero;
+    const cache=this.cacheMapa.get(chave);if(cache)return cache;
+    const espera=Math.max(0,1100-(Date.now()-this.ultimaBuscaMapa));
+    if(espera)await new Promise(resolve=>setTimeout(resolve,espera));
+    if(signal.aborted)return null;
+    this.ultimaBuscaMapa=Date.now();
+    const url='https://nominatim.openstreetmap.org/search?'+consultaMapa(d,numero).toString();
+    const resp=await fetch(url,{signal:AbortSignal.any([signal,AbortSignal.timeout(12000)]),referrerPolicy:'origin'});
+    if(!resp.ok)throw new Error('O serviço de localização está indisponível.');
+    const p=resultadoMapa(await resp.json(),d,numero);
+    if(p)this.cacheMapa.set(chave,p);
+    return p;
+  }
   async buscarCep(){
-    const cep=this.cep.replace(/\D/g,'');
-    if(cep.length!==8){this.erro.set('Informe um CEP com oito dígitos.');return;}
+    const cep=normalizarCep(this.cep);
+    if(!cep){this.erro.set('Informe um CEP válido com oito dígitos. Exemplo: 04661-200.');return;}
     if(!this.mapa||this.buscando())return;
-    this.erro.set('');this.buscando.set(true);this.consulta?.abort();const ctrl=new AbortController();this.consulta=ctrl;
+    this.erro.set('');this.referencia.set('');this.dadosCep.set(null);this.divergente.set(false);
+    this.buscando.set(true);this.consulta?.abort();const ctrl=new AbortController();this.consulta=ctrl;
+    if(this.confirmado()){this.ignorarLimpeza=true;this.localConfirmado.emit(null);}
+    this.confirmado.set(false);this.candidato.set(null);this.marcador?.remove();this.marcador=undefined;
+    this.aviso.set('Consultando o CEP informado…');
     try{
-      let dados=this.cache.get(cep);
-      if(!dados){
-        const resp=await fetch('https://brasilapi.com.br/api/cep/v2/'+cep,{signal:ctrl.signal});if(!resp.ok)throw new Error('CEP não localizado.');
-        const x=await resp.json();const c=x.location?.coordinates;
-        if(c?.latitude==null||c?.longitude==null||String(c.latitude).trim()===''||String(c.longitude).trim()==='')throw new Error('O CEP não forneceu coordenadas.');
-        const latitude=Number(c.latitude),longitude=Number(c.longitude);
-        if(!Number.isFinite(latitude)||!Number.isFinite(longitude)||Math.abs(latitude)>90||Math.abs(longitude)>180)throw new Error('O CEP não forneceu coordenadas válidas.');
-        dados={ponto:{latitude,longitude},endereco:[x.street,x.neighborhood,x.city,x.state].filter(Boolean).join(', ')};this.cache.set(cep,dados);
-      }
+      const dados=await this.consultarPostal(cep,ctrl.signal);
       if(ctrl.signal.aborted||!this.vivo)return;
-      this.referencia.set(dados.endereco||'Região do CEP informado');
-      const ponto=L.latLng(dados.ponto.latitude,dados.ponto.longitude);this.mapa.setView(ponto,17);this.marcar(ponto,false);
-      this.aviso.set('Posição aproximada pelo CEP. Ajuste o marcador até o ponto exato do evento e confirme.');
-    }catch(e:any){if(!ctrl.signal.aborted&&this.vivo){this.erro.set((e.message||'Busca indisponível')+' Navegue pelo mapa ou consulte o endereço no Google Maps para encontrar o local.');}}
+      this.dadosCep.set(dados);
+      this.referencia.set(formatarCep(cep)+' — '+[dados.rua,dados.bairro,dados.cidade,dados.uf].filter(Boolean).join(', '));
+      if(divergeEndereco(dados,this.endereco,this.cidade,this.uf)||!this.endereco.trim()||!this.cidade.trim()){
+        this.divergente.set(true);
+        this.aviso.set('O endereço informado precisa ser conferido com o CEP. Use o endereço encontrado ou corrija o CEP e busque novamente.');
+        return;
+      }
+      if(!dados.rua)throw new Error('Este CEP identifica uma região sem rua específica.');
+      const numero=numeroEndereco(this.endereco,dados.rua);
+      let p=await this.consultarMapa(dados,numero,ctrl.signal);
+      if(!p&&numero&&!ctrl.signal.aborted)p=await this.consultarMapa(dados,'',ctrl.signal);
+      if(ctrl.signal.aborted||!this.vivo)return;
+      if(!p)throw new Error('O CEP foi encontrado, mas não conseguimos localizar a rua com segurança no mapa.');
+      const ponto=L.latLng(p.latitude,p.longitude);this.mapa.setView(ponto,17);this.marcar(ponto,false);
+      this.aviso.set('Rua localizada pelo endereço do CEP. Ajuste o marcador até o ponto exato do evento e confirme.');
+    }catch(e:unknown){if(!ctrl.signal.aborted&&this.vivo){this.erro.set((e instanceof Error&&e.name!=='TimeoutError'&&e.name!=='TypeError'?e.message:'A consulta demorou ou ficou indisponível.')+' Você pode navegar pelo mapa ou conferir o endereço no Google Maps.');this.aviso.set('Nenhuma nova posição foi selecionada automaticamente.');}}
     finally{if(this.consulta===ctrl)this.buscando.set(false);}
   }
   ngOnDestroy(){this.vivo=false;cancelAnimationFrame(this.quadro);this.resize?.disconnect();this.consulta?.abort();this.mapa?.remove();}
