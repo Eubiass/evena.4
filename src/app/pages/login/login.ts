@@ -54,12 +54,7 @@ export class Login {
         next: () => {
           this.carregando = false;
         this.authService.lembrarNesteDispositivo(this.lembrarLogin);
-          const destino =
-            this.route.snapshot.queryParamMap.get('returnUrl');
-
-          this.router.navigateByUrl(
-            this.authService.isAdmin ? '/admin' : destino?.startsWith('/') && !destino.startsWith('//') ? destino : this.authService.getSessao() ? '/perfil-organizador' : '/perfil-usuario'
-          );
+          this.irAoDestino(this.authService.getSessao() ? '/perfil-organizador' : '/perfil-usuario');
         },
         error: erro => {
           this.carregando = false;
@@ -77,7 +72,7 @@ export class Login {
       next: () => {
         this.carregando = false;
         this.authService.lembrarNesteDispositivo(this.lembrarLogin);
-        this.router.navigate(['/perfil-organizador']);
+        this.irAoDestino('/perfil-organizador');
       },
       error: erro => {
         this.carregando = false;
@@ -103,7 +98,13 @@ export class Login {
   aposGoogle(): void {
     this.authService.lembrarNesteDispositivo(this.lembrarLogin);
     const destino = this.authService.isAdmin ? '/admin' : this.authService.getSessao() ? '/perfil-organizador' : this.tipoPerfil === 'organizador' ? '/cadastrar-empresa' : '/perfil-usuario';
-    this.router.navigateByUrl(destino);
+    this.irAoDestino(destino);
+  }
+
+  private irAoDestino(padrao: string): void {
+    const destino = this.route.snapshot.queryParamMap.get('returnUrl');
+    const interno = destino?.startsWith('/') && !destino.startsWith('//');
+    this.router.navigateByUrl(this.authService.isAdmin ? '/admin' : interno && destino ? destino : padrao);
   }
 
   private obterMensagemErro(erro: any, padrao: string): string {

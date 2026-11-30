@@ -26,7 +26,7 @@
           class="botao-dia"
           [class.ativo]="diaAtivoIndex === i"
           [attr.aria-selected]="diaAtivoIndex === i ? 'true' : 'false'"
-          [attr.aria-label]="'Selecionar ' + dia.nomeSemana + ' dia ' + dia.numeroDia"
+          [attr.aria-label]="'Selecionar ' + dia.nomeSemana + ' dia ' + dia.numeroDia + ' de ' + dia.mesAno + ' às ' + dia.horario"
           role="tab"
           (click)="selecionarDia(i)">
           
@@ -37,7 +37,7 @@
           <span class="numero" aria-hidden="true">
             {{ dia.numeroDia }}
           </span>
-
+          <small>{{dia.mesAno}} · {{dia.horario}}</small>
         </button>
       }
     </div>

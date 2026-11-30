@@ -37,6 +37,7 @@ export interface DataEventoDetalhadaResponse {
 }
 
 export interface EventoResponse {
+  formato?: string;
   id: number;
   destaqueManual?: boolean;
   visualizacoes?: number;
@@ -451,6 +452,7 @@ export class EventoService {
     return {
       id: evento.id,
       statusEvento: evento.statusEvento,
+      formato: evento.formato || (evento.linkTransmissao ? "ONLINE" : "PRESENCIAL"),
       informacoesAdicionais: evento.informacoesAdicionais,
       linkVerificado: evento.linkVerificado,
       googleMapsUrl: evento.googleMapsUrl,
@@ -613,6 +615,7 @@ export class EventoService {
 
         return {
           nomeSemana,
+          horario: this.extrairHorario(dataHora),
           numeroDia: dia,
           mesAno
         };

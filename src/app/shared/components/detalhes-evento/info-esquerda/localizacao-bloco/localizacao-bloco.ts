@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import {
   Component,
   inject,
-  Input
+  Input, OnChanges
 } from '@angular/core';
 import {
   DomSanitizer,
@@ -20,28 +20,19 @@ import { Evento } from '../../../../../models/evento';
   templateUrl: './localizacao-bloco.html',
   styleUrl: './localizacao-bloco.css'
 })
-export class LocalizacaoBloco {
+export class LocalizacaoBloco implements OnChanges {
   @Input()
   evento?: Evento;
 
   private sanitizer =
     inject(DomSanitizer);
 
-  getUrlMapaSafe():
-    SafeResourceUrl | string {
-    if (
-      this.evento?.exibirMapa
-    ) {
-      const url =
-        `https://maps.google.com/maps?q=${this.evento?.lat},${this.evento?.lng}&z=15&output=embed`;
-
-      return this.sanitizer
-        .bypassSecurityTrustResourceUrl(
-          url
-        );
-    }
-
-    return '';
+  mapaUrl: SafeResourceUrl | null = null;
+  ngOnChanges(): void {
+    const e=this.evento;
+    this.mapaUrl=e?.exibirMapa && e.formato!=='ONLINE' && Number.isFinite(e.lat) && Number.isFinite(e.lng)
+      ? this.sanitizer.bypassSecurityTrustResourceUrl('https://maps.google.com/maps?q='+e.lat+','+e.lng+'&z=15&output=embed')
+      : null;
   }
 
   abrirNoMaps(): void {

@@ -15,7 +15,14 @@
 
   <div class="localizacao-container">
 
-    @if (evento?.enderecoCompleto) {
+    @if (evento?.formato === 'ONLINE') {
+      <div class="endereco-detalhes"><div class="endereco-texto">
+        <h3>Evento online</h3>
+        @if (evento?.online; as link) {
+          <a class="btn-maps" [href]="link" target="_blank" rel="noopener noreferrer">Abrir transmissão</a>
+        } @else {<p>O link de transmissão ainda não está disponível.</p>}
+      </div></div>
+    } @else if (evento?.enderecoCompleto) {
 
       <div class="endereco-detalhes">
 
@@ -23,9 +30,7 @@
 
           <h3>
             {{
-              evento?.online
-                ? 'Evento Online'
-                : (evento?.localNome || 'Local do Evento')
+              evento?.localNome || 'Local do evento'
             }}
           </h3>
 
@@ -44,7 +49,7 @@
 
         </div>
 
-        @if (!evento?.online) {
+        @if (evento?.formato !== 'ONLINE') {
           <button
             class="btn-maps"
             (click)="abrirNoMaps()"
@@ -82,7 +87,7 @@
 
 
     @if (
-      !evento?.online &&
+      evento?.formato !== 'ONLINE' &&
       evento?.exibirMapa
     ) {
       <div class="mapa-wrapper">
@@ -94,7 +99,7 @@
           style="border:0; border-radius: 16px;"
           loading="lazy"
           allowfullscreen
-          [src]="getUrlMapaSafe()"
+          [src]="mapaUrl"
         >
         </iframe>
 

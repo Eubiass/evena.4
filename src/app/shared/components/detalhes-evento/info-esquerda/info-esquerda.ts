@@ -1,3 +1,4 @@
+import { formatarHorario } from '../../../../utils/data-evento';
 import {
   Component,
   EventEmitter,
@@ -43,6 +44,9 @@ export class InfoEsquerda {
   @Output()
   diaAlteradoNoBloco =
     new EventEmitter<number>();
+
+  formatarHorario=formatarHorario;
+  get sessao(){return this.evento?.sessoes?.[this.diaAtivoIndex];}
 
   private get diaAtual():
     DiaFestival | undefined {

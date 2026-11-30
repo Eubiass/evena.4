@@ -1,16 +1,25 @@
-import { dataEventoValida } from './data-evento';
+import { dataEventoValida, agoraBrasilia } from './data-evento';
 import { normalizarCep } from './cep-evento';
 interface DadosEvento {
  titulo:string;descricao:string;classificacao:string;formato:string;categorias:number[];datas:{dataHora:string;dataHoraFim:string}[];endereco:string;cidade:string;uf:string;cep:string;latitude:number|null;longitude:number|null;nomeEstabelecimento:string;preco:number;linkIngresso:string;linkTransmissao:string;comodidades:string;informacoesAdicionais:string;perguntas:{pergunta:string;resposta:string}[];imagens:string[];
 }
 function linkValido(v:string):boolean {try{const u=new URL(v);return /^https?:$/.test(u.protocol)&&!!u.hostname&&!u.username&&!u.password&&v.length<=500&&/^https?:\/\//.test(v);}catch{return false;}}
-export function errosEvento(f:DadosEvento,teste:boolean,capa:boolean,galeria:number,estados:string[]):Record<string,string>{
+export function errosEvento(f:DadosEvento,teste:boolean,capa:boolean,galeria:number,estados:string[],agora=agoraBrasilia()):Record<string,string>{
  const e:Record<string,string>={};
  if(!f.titulo.trim())e['titulo']='Informe o título do evento.';else if(f.titulo.length>(teste?142:150))e['titulo']='Título muito longo.';
  if(!f.classificacao)e['classificacao']='Selecione a classificação.';
  if(!f.categorias.length)e['categorias']='Selecione pelo menos uma categoria ou estilo.';
  if(!f.descricao.trim())e['descricao']='Escreva a descrição do evento.';else if(f.descricao.length>1000000)e['descricao']='A descrição excede o limite de caracteres.';
  f.datas.forEach((d,i)=>{if(!dataEventoValida(d.dataHora))e['inicio'+i]='Informe a data e o horário de início, com ano entre 1900 e 2100.';if(!dataEventoValida(d.dataHoraFim))e['fim'+i]='Informe a data e o horário de término, com ano entre 1900 e 2100.';else if(dataEventoValida(d.dataHora)&&d.dataHoraFim<=d.dataHora)e['fim'+i]='O término deve ser posterior ao início.';});
+ const sessoes=new Set<string>();
+ f.datas.forEach((d,i)=>{
+  if(!dataEventoValida(d.dataHora)||!dataEventoValida(d.dataHoraFim))return;
+  const intervalo=d.dataHora+'/'+d.dataHoraFim;
+  if(sessoes.has(intervalo))e['inicio'+i]='Esta sessão já foi adicionada com o mesmo início e término.';
+  sessoes.add(intervalo);
+ });
+ if(f.datas.length && f.datas.every(d=>dataEventoValida(d.dataHoraFim) && d.dataHoraFim<agora))
+  e['datas']='Todas as sessões já terminaram. Atualize uma data antes de enviar para aprovação.';
  if(!f.datas.length)e['datas']='Adicione pelo menos uma data.';
  if(f.formato==='PRESENCIAL'){
   if((f.nomeEstabelecimento||'').length>100)e['local']='O nome do local deve ter até 100 caracteres.';
@@ -21,6 +30,7 @@ export function errosEvento(f:DadosEvento,teste:boolean,capa:boolean,galeria:num
   if(f.latitude===null||f.longitude===null||!Number.isFinite(f.latitude)||!Number.isFinite(f.longitude)||Math.abs(f.latitude)>90||Math.abs(f.longitude)>180)e['mapa']='Marque e confirme o local no mapa.';
  }else if(!linkValido(f.linkTransmissao))e['transmissao']='Informe um link de transmissão válido, começando com https:// ou http://.';
  if(f.preco==null||!Number.isFinite(Number(f.preco))||Number(f.preco)<0||Number(f.preco)>99999999.99)e['preco']='Informe um preço entre R$ 0 e R$ 99.999.999,99.';
+ if(!e['preco'] && Number(Number(f.preco).toFixed(2))!==Number(f.preco))e['preco']='Use no máximo duas casas decimais no preço.';
  if(teste&&f.linkIngresso.trim())e['ingresso']='Links de venda de ingressos exigem empresa verificada; deixe este campo vazio.';else if(f.linkIngresso.trim()&&!linkValido(f.linkIngresso))e['ingresso']='Use um link válido, começando com https:// ou http://.';
  if(!capa)e['capa']='Selecione uma imagem de capa.';
  if(f.imagens.length+galeria>10)e['galeria']='A galeria aceita até 10 imagens no total.';

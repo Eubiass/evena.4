@@ -1,6 +1,7 @@
 export interface ArtistaDetalhado {id:number;nome:string;mbid?:string|null;links?:{tipo:string;url:string}[];}
 
 export interface DiaFestival {
+  horario?: string;
   nomeSemana: string;
   numeroDia: string;
   mesAno?: string;
@@ -9,6 +10,7 @@ export interface DiaFestival {
 }
 
 export interface Evento {
+  formato?: string;
   id: number;
   statusEvento?: string;
   linkVerificado?: boolean;

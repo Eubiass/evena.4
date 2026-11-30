@@ -36,6 +36,10 @@ import { PriceHeader } from './price-header/price-header';
 })
 export class CheckoutSidebar implements OnChanges, OnDestroy {
   @Input() evento?: Evento;
+  @Input() indiceSessao = 0;
+  get inicioSessao(){return this.evento?.sessoes?.[this.indiceSessao]?.dataHora || this.evento?.datasOcorrencia[this.indiceSessao] || '';}
+  get fimSessao(){return this.evento?.sessoes?.[this.indiceSessao]?.dataHoraFim || (this.evento?.datasOcorrencia.length===1 ? this.evento.dataHoraFim : '') || '';}
+  get dataSessao(){return this.inicioSessao.split('T')[0].split('-').reverse().join('/');}
 
   isFavoritado = false;
   isSeguindo = false;
@@ -188,12 +192,12 @@ export class CheckoutSidebar implements OnChanges, OnDestroy {
   }
 
   adicionarAoCalendario(): void {
-    if (!this.evento?.datasOcorrencia?.length || !this.evento.dataHoraFim) {
+    if (!this.evento || !this.inicioSessao || !this.fimSessao) {
       return;
     }
 
     const dataInicio = this.formatarDataGoogle(
-      this.evento.datasOcorrencia[0]
+      this.inicioSessao
     );
 
     if (!dataInicio) {
@@ -206,7 +210,7 @@ export class CheckoutSidebar implements OnChanges, OnDestroy {
     );
 
     const local = encodeURIComponent(
-      this.evento.online
+      this.evento.formato === 'ONLINE'
         ? 'Evento online'
         : (
             this.evento.enderecoCompleto ||
@@ -219,12 +223,12 @@ export class CheckoutSidebar implements OnChanges, OnDestroy {
       'https://calendar.google.com/calendar/render' +
       '?action=TEMPLATE' +
       `&text=${titulo}` +
-      `&dates=${dataInicio}/${this.formatarDataGoogle(this.evento.dataHoraFim || this.evento.datasOcorrencia[0])}` +
+      `&dates=${dataInicio}/${this.formatarDataGoogle(this.fimSessao)}` +
       `&ctz=America%2FSao_Paulo` +
       `&details=${detalhes}` +
       `&location=${local}`;
 
-    window.open(googleCalendarUrl, '_blank');
+    window.open(googleCalendarUrl, '_blank','noopener,noreferrer');
   }
 
   compartilharEvento(): void {
@@ -267,7 +271,7 @@ export class CheckoutSidebar implements OnChanges, OnDestroy {
       return '';
     }
 
-    return dataHora
+    return (dataHora.length===16 ? dataHora+':00' : dataHora)
       .replace(/[-:]/g, '')
       .replace(/\.\d+$/, '');
   }

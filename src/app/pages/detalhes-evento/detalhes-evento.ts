@@ -1,6 +1,8 @@
+import { switchMap, catchError, of } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   ChangeDetectorRef,
-  Component,
+  Component, DestroyRef, inject,
   OnInit
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -35,6 +37,7 @@ import { Footer } from '../../shared/components/footer/footer';
   styleUrl: './detalhes-evento.css'
 })
 export class DetalhesEvento implements OnInit {
+  private destroyRef=inject(DestroyRef);
   evento?: Evento;
   diaSelecionadoIndex = 0;
   erro = '';
@@ -52,44 +55,24 @@ export class DetalhesEvento implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.route.paramMap.subscribe(
-      params => {
-        const slug =
-          params.get('slug') ?? '';
-
-        if (!slug) {
-          return;
-        }
-
-        this.eventoService
-          .obterEventoPorSlug(
-            slug
-          )
-          .subscribe({
-            next: evento => {
-              this.evento =
-                evento;
-
-              this.fotoIndex=0;
-              this.erro=evento?'':'Evento não encontrado.';
-              if(evento&&this.auth.accessToken&&evento.statusEvento==='PUBLICADO')this.http.post(`${API_URL}/perfis/me/historico/${evento.id}`,{}).subscribe({error:()=>{}});
-              this.diaSelecionadoIndex =
-                0;
-
-              this.cdr.detectChanges();
-            },
-
-            error: erro => {
-              this.evento=undefined;this.erro='Evento indisponível.';this.cdr.markForCheck();
-              console.error(
-                'Erro ao carregar evento:',
-                erro
-              );
-            }
-          });
-      }
-    );
-
+    this.route.paramMap.pipe(
+      switchMap(params => {
+        this.evento=undefined;
+        this.erro='';
+        return this.eventoService.obterEventoPorSlug(params.get('slug') || '').pipe(
+          catchError(() => { this.erro='Evento indisponível.'; return of(undefined); })
+        );
+      }),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe(evento => {
+      this.evento=evento;
+      this.fotoIndex=0;
+      this.diaSelecionadoIndex=0;
+      if(!evento && !this.erro)this.erro='Evento não encontrado.';
+      if(evento && this.auth.accessToken && evento.statusEvento==='PUBLICADO')
+        this.http.post(API_URL+'/perfis/me/historico/'+evento.id,{}).subscribe({error:()=>{}});
+      this.cdr.markForCheck();
+    });
     window.scrollTo(
       0,
       0

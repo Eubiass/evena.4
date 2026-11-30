@@ -15,6 +15,8 @@ import { CommonModule } from '@angular/common';
   styleUrl: './event-actions.css'
 })
 export class EventActions {
+  @Input() ingressosDisponiveis = false;
+  @Input() agendaDisponivel = false;
   @Input() isFavoritado = false;
   @Input() salvandoFavorito = false;
 

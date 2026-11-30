@@ -1,4 +1,35 @@
-export function normalizarArtista(v:string):string{return v.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();}
-export function distanciaArtista(a:string,b:string):number{let r=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const n=[i];for(let j=1;j<=b.length;j++)n[j]=Math.min(n[j-1]+1,r[j]+1,r[j-1]+(a[i-1]===b[j-1]?0:1));r=n;}return r[b.length];}
-export function relevanciaArtista(busca:string,nome:string):number{const q=normalizarArtista(busca),n=normalizarArtista(nome),a=q.replace(/ /g,''),b=n.replace(/ /g,'');if(a===b)return 0;if(n.startsWith(q+' ')||b.startsWith(a))return 1;if(a.length>=4&&distanciaArtista(a,b)<=1)return 1;if(n.includes(q))return 2;return 3;}
-export function pontuacaoArtista(busca:string,nome:string,notoriedade=0):number{return [100,85,65,40][relevanciaArtista(busca,nome)]+Math.min(35,7*Math.log2(1+Math.max(0,notoriedade)));}
+interface Candidato {
+  nome: string;
+  descricao?: string;
+}
+
+function normalizar(valor: string): string {
+  return valor.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+}
+
+function umaEdicao(a: string, b: string): boolean {
+  if (Math.abs(a.length - b.length) > 1) return false;
+  if (a.length > b.length) return umaEdicao(b, a);
+  let i = 0;
+  while (i < a.length && a[i] === b[i]) i++;
+  return a.slice(i + Number(a.length === b.length)) === b.slice(i + 1);
+}
+
+export function filtrarArtistas<T extends Candidato>(busca: string, artistas: T[]): T[] {
+  const q = normalizar(busca);
+  if (!q) return [];
+  const compacto = q.replace(/ /g, '');
+  const derivado = /\b(cover|tributo|tribute|parodia|parody)\b/;
+  const grupos: T[][] = [[], [], []];
+  for (const artista of artistas) {
+    const nome = normalizar(artista.nome);
+    if (!derivado.test(q) && derivado.test(nome + ' ' + normalizar(artista.descricao || ''))) continue;
+    const n = nome.replace(/ /g, '');
+    if (n === compacto) grupos[0].push(artista);
+    else if (compacto.length >= 4 && umaEdicao(compacto, n)) grupos[1].push(artista);
+    else if (nome.startsWith(q + ' ') || (q.length >= 3 && (' ' + nome).includes(' ' + q)))
+      grupos[2].push(artista);
+  }
+  return (grupos.find(g => g.length) || []).slice(0, 8);
+}

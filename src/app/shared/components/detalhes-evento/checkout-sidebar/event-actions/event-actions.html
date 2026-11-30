@@ -4,9 +4,9 @@
     type="button"
     class="btn-poly btn-main"
     (click)="onComprar()"
-    aria-label="Garantir ingressos; abre o site do parceiro"
+    [disabled]="!ingressosDisponiveis"
   >
-    <span>Garantir Ingressos</span>
+    <span>{{ingressosDisponiveis ? 'Garantir ingressos' : 'Sem link de ingressos'}}</span>
     <i
       class="fa-solid fa-arrow-up-right-from-square"
       aria-hidden="true"
@@ -50,7 +50,7 @@
     <button
       type="button"
       class="btn-poly btn-dark btn-agenda"
-      (click)="onAgenda()"
+      (click)="onAgenda()" [disabled]="!agendaDisponivel"
       aria-label="Adicionar evento ao calendário"
     >
       <i class="fa-solid fa-calendar-plus" aria-hidden="true"></i>

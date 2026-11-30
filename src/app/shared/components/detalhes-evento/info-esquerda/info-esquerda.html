@@ -1,6 +1,7 @@
 @if (evento) {
   <app-selecao-dias-bloco [dias]="evento.diasDetalhados || []" [diaAtivoIndex]="diaAtivoIndex" (diaAlterado)="repassarMudancaDia($event)"> </app-selecao-dias-bloco>
 
+  @if(sessao; as s){<p aria-live="polite"><strong>Sessão selecionada</strong><br>{{formatarHorario(s.dataHora)}} @if(s.dataHoraFim){ até {{formatarHorario(s.dataHoraFim)}}} (horário de Brasília)</p>}
   <app-lineup-bloco [artistas]="obterArtistas" [detalhes]="evento.artistasDetalhados"></app-lineup-bloco>
   <app-sobre-bloco [descricao]="obterDescricao"></app-sobre-bloco>
   
