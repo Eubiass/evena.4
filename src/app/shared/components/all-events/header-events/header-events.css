@@ -3,7 +3,10 @@
   justify-content: space-between;
   align-items: flex-end;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-  padding-bottom: 20px;
+  padding: 18px 20px;
+  box-sizing: border-box;
+  background: #2f1a67;
+  border-radius: 14px;
   width: 100%;
 }
 
@@ -19,7 +22,7 @@
 .subtitulo {
   font-family: var(--fonte-principal, sans-serif);
   font-size: 0.95rem;
-  color: rgba(255, 255, 255, 0.65);
+  color: #eee8fa;
   margin: 6px 0 0 0;
 }
 
@@ -52,7 +55,7 @@
 .btn-limpar {
   background: transparent;
   border: none;
-  color: var(--cor-principal, #a855f7);
+  color: #c9f5ba;
   font-weight: 600;
   font-size: 0.88rem;
   cursor: pointer;

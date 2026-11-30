@@ -2,7 +2,11 @@
     @if (listaBanner.length > 0) {
         <div class="banner-grande" 
             (touchstart)="touchStart($event)" 
-            (touchend)="touchEnd($event)">
+            (touchend)="touchEnd($event)"
+            (touchcancel)="cancelarToque()"
+            (keydown)="handleKeyboardEvent($event)"
+            (mouseenter)="mouseNoBanner(true)" (mouseleave)="mouseNoBanner(false)"
+            (focusin)="focoNoBanner($event, true)" (focusout)="focoNoBanner($event, false)">
 
         <img [src]="listaBanner[index].imagem || fallbackBanner" class="imagem" [attr.alt]="'Destaque: ' + listaBanner[index].titulo" (error)="tratarErroImagemBanner($event)">
 
@@ -32,15 +36,15 @@
             </button>
         </div>
 
-        <div class="indicadores" role="tablist" aria-label="Slides do destaque">
+        <div class="indicadores" role="group" aria-label="Slides do destaque">
+            @if (listaBanner.length > 1) { <button type="button" class="pausa-banner" (click)="alternarPausa()" [attr.aria-label]="pausado ? 'Retomar rotacao automatica' : 'Pausar rotacao automatica'">{{ pausado ? "▶" : "Ⅱ" }}</button> }
             @for (img of listaBanner; track $index) {
               <button 
                 type="button"
                 class="ponto" 
                 [class.ativo]="$index === index" 
                 (click)="irPara($index); $event.stopPropagation()"
-                role="tab"
-                [attr.aria-selected]="$index === index"
+                [attr.aria-current]="$index === index ? 'true' : null"
                 [attr.aria-label]="'Ir para o slide ' + ($index + 1)">
               </button>
             }

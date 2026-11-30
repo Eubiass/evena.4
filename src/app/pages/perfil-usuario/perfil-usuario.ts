@@ -226,14 +226,6 @@ export class PerfilUsuario implements OnInit {
             this.converterEvento(evento)
           );
         
-          console.log(
-            'Imagens dos favoritos:',
-            this.favoritos.map(evento => ({
-              titulo: evento.titulo,
-              imagem: evento.imagem
-            }))
-          );
-        
           this.cdr.markForCheck();
         },
         error: erro => {

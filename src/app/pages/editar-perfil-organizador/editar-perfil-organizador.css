@@ -280,7 +280,7 @@
 
 .campo input[readonly] {
   background: #f1f1f1;
-  color: #777;
+  color: #59535f;
 
   cursor: not-allowed;
 }

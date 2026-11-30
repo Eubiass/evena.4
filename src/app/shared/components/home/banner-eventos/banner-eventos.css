@@ -265,3 +265,4 @@
 .banner-vazio p {
     font-family: var(--fonte-secundaria);
 }
+.pausa-banner{background:#211638;color:#fff;border:1px solid #fff;border-radius:5px;min-width:28px;min-height:24px;cursor:pointer;font-weight:700}.indicadores{align-items:center}.banner-grande:focus-within .info{bottom:0;opacity:1}.banner-grande:focus-within .layer{opacity:1}.wcag-banner-link:focus-visible,.pausa-banner:focus-visible,.ponto:focus-visible,.seta-left:focus-visible,.seta-right:focus-visible{outline:3px solid #6de24c;outline-offset:2px}.wcag-banner-link:focus-visible{outline-offset:-4px}

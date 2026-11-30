@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, HostListener, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { EventoService } from '../../../../services/evento-service';
 import { Router } from '@angular/router';
@@ -14,7 +14,10 @@ import { Evento } from '../../../../models/evento';
 export class BannerEventos implements OnInit, OnDestroy {
   listaBanner: Evento[] = []; // Começa vazia
   index = 0;
-  timer: any;
+  timer: ReturnType<typeof setInterval> | undefined;
+  pausado = false;
+  private mouseDentro = false;
+  private focoDentro = false;
 
   private carregamento?: Subscription;
   erro = false;
@@ -60,7 +63,7 @@ export class BannerEventos implements OnInit, OnDestroy {
 
   iniciarTimer() {
     this.pararTimer();
-    if (this.listaBanner.length < 2) return;
+    if (this.listaBanner.length < 2 || this.pausado || this.mouseDentro || this.focoDentro) return;
     this.timer = setInterval(() => {
       this.proximo(false);
     }, 4000);
@@ -69,6 +72,7 @@ export class BannerEventos implements OnInit, OnDestroy {
   pararTimer() {
     if (this.timer) {
       clearInterval(this.timer);
+      this.timer = undefined;
     }
   }
 
@@ -89,19 +93,28 @@ export class BannerEventos implements OnInit, OnDestroy {
   }
 
   irPara(i: number) {
+    if (!Number.isInteger(i) || i < 0 || i >= this.listaBanner.length) return;
     this.index = i;
     this.iniciarTimer(); // Reinicia o contador de 4 segundos
     this.cdr.detectChanges(); // Garante que a bolinha mude de cor na hora
   }
 
-  @HostListener('document:keydown', ['$event'])
   handleKeyboardEvent(event: KeyboardEvent) {
-    const target = event.target as HTMLElement;
-    if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA') return;
-
-    if (event.key === 'ArrowRight') this.proximo();
-    else if (event.key === 'ArrowLeft') this.anterior();
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+      event.preventDefault();
+      if (event.key === 'ArrowRight') this.proximo(); else this.anterior();
+    }
   }
+
+  alternarPausa(): void { this.pausado = !this.pausado; this.iniciarTimer(); }
+  mouseNoBanner(dentro: boolean): void { this.mouseDentro = dentro; this.iniciarTimer(); }
+  focoNoBanner(event: FocusEvent, dentro: boolean): void {
+    if (!dentro && event.relatedTarget instanceof Node && (event.currentTarget as HTMLElement).contains(event.relatedTarget)) return;
+    this.focoDentro = dentro;
+    this.iniciarTimer();
+  }
+  cancelarToque(): void { this.isMoving = false; this.iniciarTimer(); }
 
   touchStart(e: TouchEvent) {
     this.touchStartX = e.changedTouches[0].screenX;
@@ -113,7 +126,10 @@ export class BannerEventos implements OnInit, OnDestroy {
     this.touchEndX = e.changedTouches[0].screenX;
     const diff = Math.abs(this.touchStartX - this.touchEndX);
     
-    if (diff > 10) this.isMoving = true; // Se moveu mais de 10px, é swipe
+    if (diff > 50) {
+      this.isMoving = true;
+      setTimeout(() => { this.isMoving = false; }, 350);
+    }
     
     this.handleSwipe();
   }

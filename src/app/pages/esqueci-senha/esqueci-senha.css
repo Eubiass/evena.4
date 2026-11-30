@@ -78,7 +78,7 @@
   min-width: 32px;
   border-radius: 50%;
   background-color: #eeeaf5;
-  color: #9992aa;
+  color: #625674;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -96,7 +96,7 @@
 
 .etapa-indicador.concluida {
   background-color: var(--cor-secundaria);
-  color: #ffffff;
+  color: #24134f;
 }
 
 .linha-etapas {
