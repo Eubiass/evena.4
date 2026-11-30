@@ -64,3 +64,4 @@
   font-weight: 600; 
   color: #2b1b54; 
 }
+.artista-avatar{flex-shrink:0}.artista-dados{min-width:0;overflow-wrap:anywhere;display:flex;flex-direction:column;gap:6px}.artista-links{display:flex;gap:6px;flex-wrap:wrap}.artista-links a,.artista-fonte{color:#38216e;font-size:.82rem;text-decoration:underline}.artista-links a:focus-visible,.artista-fonte:focus-visible{outline:3px solid #5c36a0;outline-offset:2px}.artista-card{align-items:flex-start}.lineup-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}

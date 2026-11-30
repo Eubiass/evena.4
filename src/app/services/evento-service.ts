@@ -1,3 +1,4 @@
+import type { ArtistaDetalhado } from '../models/evento';
 
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
@@ -75,6 +76,7 @@ export interface EventoResponse {
   latitude?: number | null;
   longitude?: number | null;
   artistas?: string[];
+  artistasDetalhados?: ArtistaDetalhado[];
 }
 
 /**
@@ -516,6 +518,7 @@ export class EventoService {
 
       artista:
         evento.artistas ?? [],
+      artistasDetalhados: evento.artistasDetalhados ?? [],
 
       linkCompra:
         evento.linkVerificado ? evento.linkIngresso ?? '' : '',
