@@ -1,6 +1,6 @@
 .editar-perfil {
   min-height: 100vh;
-  padding: 95px 40px 50px;
+  padding: 33px 40px 50px;
 
   background: linear-gradient(
     180deg,
@@ -447,7 +447,7 @@
 @media (max-width: 650px) {
 
   .editar-perfil {
-    padding: 75px 12px 30px;
+    padding: 20px 12px 30px;
   }
 
   .painel-edicao {

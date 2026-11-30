@@ -531,7 +531,7 @@
 @media (max-width: 650px) {
 
   .perfil-organizador {
-    padding-top: 55px;
+    padding-top: 0;
   }
 
   .capa {

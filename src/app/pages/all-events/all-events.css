@@ -1,7 +1,7 @@
 .pagina-eventos {
   width: 100%;
   min-height: 100vh;
-  padding-top: 100px; /* Corrige o título cortado no topo */
+  padding-top: 38px;
   padding-bottom: 40px;
   display: flex;
   justify-content: center;

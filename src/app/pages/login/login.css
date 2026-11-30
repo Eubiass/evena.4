@@ -1,7 +1,7 @@
 /* Layout Base e Centralização */
 .tela-login-background {
     width: 100vw;
-    min-height: 100vh;
+    min-height: calc(100dvh - var(--altura-header));
     display: flex;
     justify-content: center;
     align-items: center;

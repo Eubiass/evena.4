@@ -71,7 +71,7 @@ export class SocialLogin implements AfterViewInit,OnDestroy {
       if(this.destruido)return;
       this.ocupado=false;
       const msg=e?.error?.erro;
-      if(e?.status===409&&msg==='VINCULAR_GOOGLE'){this.vincular=true;this.mensagem='Já existe uma conta EVENA com esse e-mail. Confirme sua senha atual para vincular o Google.';}
+      if(e?.status===409&&msg==='VINCULAR_GOOGLE'){this.vincular=true;this.mensagem='Esta conta precisa de uma confirmação única de segurança. Digite sua senha do EVENA para vincular o Google; os próximos logins serão diretos.';}
       else{this.mensagem=typeof msg==='string'?msg:'Não foi possível entrar com Google. Tente novamente.';}
       this.atualizar();
     }});

@@ -457,3 +457,6 @@
     transition: none;
   }
 }
+
+:host{display:block;height:var(--altura-header);flex-shrink:0}
+.app-header{height:var(--altura-header)}
