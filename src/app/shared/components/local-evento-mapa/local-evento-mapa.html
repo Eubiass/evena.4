@@ -16,7 +16,8 @@
     <button type="button" class="v4-secondary" (click)="mover('leste')" [disabled]="!pronto()" aria-label="Mover mapa para o leste">→ Leste</button>
     <button type="button" class="v4-secondary" (click)="marcarCentro()" [disabled]="!pronto()||zoom()<15">Selecionar centro do mapa</button>
   </div>
-  @if(erro()){<p role="alert" class="v4-error">{{erro()}}</p>}
+  @if(iniciando()){<p role="status">Carregando mapa…</p>}
+  @if(erro()){<p role="alert" class="v4-error">{{erro()}}</p><div class="evena-map-actions"><button type="button" class="v4-secondary" (click)="tentarNovamente()" [disabled]="iniciando()">Tentar novamente</button></div>}
   <p role="status" aria-live="polite" [class.evena-map-confirmed]="confirmado()">{{aviso()}}</p>
   @if(zoom()<15){<p>Aproxime até o nível das ruas para marcar o local.</p>}
   <div class="evena-map-actions">

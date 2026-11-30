@@ -1,5 +1,5 @@
 import { AfterViewInit, Component, ElementRef, EventEmitter, Input, OnChanges, OnDestroy, Output, SimpleChanges, ViewChild, ViewEncapsulation, signal } from '@angular/core';
-import type * as L from 'leaflet';
+import * as L from 'leaflet/dist/leaflet-src.esm.js';
 import { mapsUrl } from '../../../config/api.config';
 
 type Ponto = {latitude:number;longitude:number};
@@ -15,7 +15,9 @@ export class LocalEventoMapa implements AfterViewInit, OnChanges, OnDestroy {
   @Output() localConfirmado=new EventEmitter<Ponto|null>();
   @ViewChild('mapa',{static:true}) mapaEl!:ElementRef<HTMLDivElement>;
   private mapa?:L.Map;
-  private biblioteca?:typeof L;
+  private resize?:ResizeObserver;
+  private quadro=0;
+  private camada?:L.TileLayer;
   private marcador?:L.Marker;
   private consulta?:AbortController;
   private cache=new Map<string,{ponto:Ponto;endereco:string}>();
@@ -25,22 +27,50 @@ export class LocalEventoMapa implements AfterViewInit, OnChanges, OnDestroy {
   confirmado=signal(false);
   buscando=signal(false);
   pronto=signal(false);
+  iniciando=signal(false);
   zoom=signal(4);
   aviso=signal('Informe o CEP e clique em Buscar pelo CEP, ou navegue até o local no mapa.');
   erro=signal('');
   referencia=signal('');
   get linkGoogle(){return mapsUrl([this.endereco,this.cidade,this.uf,this.cep].filter(Boolean).join(', '));}
-  ngAfterViewInit(){queueMicrotask(()=>{if(this.vivo)void this.iniciarMapa();});}
-  private async iniciarMapa(){
+  ngAfterViewInit(){queueMicrotask(()=>{if(this.vivo)this.tentarNovamente();});}
+  tentarNovamente(){
+    if(!this.vivo||this.iniciando())return;
+    this.erro.set('');
+    if(this.mapa&&this.pronto()){
+      this.mapa.invalidateSize({pan:false});
+      this.camada?.redraw();
+      return;
+    }
+    this.iniciando.set(true);
+    this.quadro=requestAnimationFrame(()=>{if(this.vivo)this.iniciarMapa();});
+  }
+  private iniciarMapa(){
     try{
-      const L=await import('leaflet');if(!this.vivo)return;this.biblioteca=L;
-      this.mapa=L.map(this.mapaEl.nativeElement,{scrollWheelZoom:false,keyboard:true,maxZoom:19,minZoom:3}).setView([-14.235,-51.9253],4);
-      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).on('tileerror',()=>this.erro.set('Parte do mapa não carregou. Confira a conexão ou tente novamente.')).addTo(this.mapa);
+      this.resize?.disconnect();
+      this.mapa?.remove();
+      this.mapa=undefined;
+      this.marcador=undefined;
+      this.mapa=L.map(this.mapaEl.nativeElement,{scrollWheelZoom:false,keyboard:true,maxZoom:19,minZoom:3});
+      this.mapa.setView([-14.235,-51.9253],4);
+      this.camada=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'});
+      this.camada.on('tileerror',()=>this.erro.set('Parte do mapa não carregou. Confira a conexão e tente novamente.'));
+      this.camada.addTo(this.mapa);
       this.mapa.on('zoomend',()=>this.zoom.set(this.mapa?.getZoom()??4));
       this.mapa.on('click',(ev:L.LeafletMouseEvent)=>{if(this.zoom()<15){this.aviso.set('Aproxime o mapa para selecionar o local com precisão.');return;}this.marcar(ev.latlng,false);});
+      this.resize=new ResizeObserver(()=>this.mapa?.invalidateSize({pan:false}));
+      this.resize.observe(this.mapaEl.nativeElement);
       this.pronto.set(true);
       this.sincronizar();
-    }catch{this.erro.set('Não foi possível carregar o mapa. Atualize a página e tente novamente.');}
+      this.mapa.invalidateSize({pan:false});
+    }catch(e){
+      console.error('EVENA: falha ao inicializar o mapa',e);
+      this.pronto.set(false);
+      this.resize?.disconnect();
+      try{this.mapa?.remove();}catch{}
+      this.mapa=undefined;this.marcador=undefined;this.camada=undefined;
+      this.erro.set('Não foi possível iniciar o mapa. Clique em Tentar novamente.');
+    }finally{this.iniciando.set(false);}
   }
   ngOnChanges(changes:SimpleChanges){
     if(changes['cep']||changes['endereco']||changes['cidade']||changes['uf']){
@@ -52,14 +82,14 @@ export class LocalEventoMapa implements AfterViewInit, OnChanges, OnDestroy {
     }
   }
   private sincronizar(){
-    const L=this.biblioteca;if(!this.mapa||!L)return;
+    if(!this.mapa)return;
     if(this.latitude!==null&&this.longitude!==null&&Number.isFinite(Number(this.latitude))&&Number.isFinite(Number(this.longitude))){
       const p=L.latLng(Number(this.latitude),Number(this.longitude));
       const atual=this.candidato();if(!atual||atual.latitude!==p.lat||atual.longitude!==p.lng)this.mapa.setView(p,17);this.marcar(p,true);this.confirmado.set(true);this.aviso.set('Local confirmado. Você pode ajustar o marcador, se necessário.');
     }else{this.confirmado.set(false);this.candidato.set(null);this.marcador?.remove();this.marcador=undefined;}
   }
   private marcar(p:L.LatLng,confirmado:boolean){
-    const L=this.biblioteca;if(!this.mapa||!L)return;
+    if(!this.mapa)return;
     if(!confirmado&&this.confirmado()){this.ignorarLimpeza=true;this.localConfirmado.emit(null);}
     this.candidato.set({latitude:p.lat,longitude:p.lng});
     if(!this.marcador){this.marcador=L.marker(p,{icon:L.divIcon({className:'evena-location-pin',html:'<span aria-hidden="true"></span>',iconSize:[32,38],iconAnchor:[16,38]}),keyboard:false,interactive:false}).addTo(this.mapa);}else this.marcador.setLatLng(p);
@@ -77,7 +107,7 @@ export class LocalEventoMapa implements AfterViewInit, OnChanges, OnDestroy {
   async buscarCep(){
     const cep=this.cep.replace(/\D/g,'');
     if(cep.length!==8){this.erro.set('Informe um CEP com oito dígitos.');return;}
-    const L=this.biblioteca;if(!this.mapa||!L||this.buscando())return;
+    if(!this.mapa||this.buscando())return;
     this.erro.set('');this.buscando.set(true);this.consulta?.abort();const ctrl=new AbortController();this.consulta=ctrl;
     try{
       let dados=this.cache.get(cep);
@@ -96,5 +126,5 @@ export class LocalEventoMapa implements AfterViewInit, OnChanges, OnDestroy {
     }catch(e:any){if(!ctrl.signal.aborted&&this.vivo){this.erro.set((e.message||'Busca indisponível')+' Navegue pelo mapa ou consulte o endereço no Google Maps para encontrar o local.');}}
     finally{if(this.consulta===ctrl)this.buscando.set(false);}
   }
-  ngOnDestroy(){this.vivo=false;this.consulta?.abort();this.mapa?.remove();}
+  ngOnDestroy(){this.vivo=false;cancelAnimationFrame(this.quadro);this.resize?.disconnect();this.consulta?.abort();this.mapa?.remove();}
 }
