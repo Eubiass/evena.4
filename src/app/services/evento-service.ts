@@ -468,6 +468,7 @@ export class EventoService {
 
       imagem:
         this.normalizarImagem(evento.capa) || this.normalizarImagem(evento.banner),
+      imagemAlternativa: this.normalizarImagem(evento.banner),
 
       descricao:
         this.limparTexto(evento.descricao),

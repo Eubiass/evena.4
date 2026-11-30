@@ -23,7 +23,11 @@ export class BannerEventos implements OnInit, OnDestroy {
 
   tratarErroImagemBanner(event: Event): void {
     const img = event.target as HTMLImageElement;
-    if (img.getAttribute('src') !== this.fallbackBanner) img.src = this.fallbackBanner;
+    const evento = this.listaBanner[this.index];
+    const alternativa = evento?.imagemAlternativa;
+    const atual = img.getAttribute('src');
+    if (alternativa && atual !== alternativa && atual !== this.fallbackBanner) { img.src = alternativa; }
+    else if (atual !== this.fallbackBanner) { img.src = this.fallbackBanner; }
   }
 
   private touchStartX = 0;

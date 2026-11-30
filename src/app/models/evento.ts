@@ -21,6 +21,7 @@ export interface Evento {
   titulo: string;
   preco: number;
   imagem: string;
+  imagemAlternativa?: string;
   descricao?: string;
   informacoesAdicionais?: string;
 

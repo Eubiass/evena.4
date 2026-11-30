@@ -29,6 +29,7 @@ export class CardEvento implements OnChanges, OnDestroy {
   isFavoritado = false;
   salvandoFavorito = false;
   imagemFallback = false;
+  private tentativaAlternativa = false;
 
   private idsSubscription?: Subscription;
   private carregamentoSubscription?: Subscription;
@@ -45,6 +46,7 @@ export class CardEvento implements OnChanges, OnDestroy {
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['dadosEvento']) {
       this.imagemFallback = false;
+      this.tentativaAlternativa = false;
       this.conectarFavoritos();
     }
   }
@@ -67,13 +69,14 @@ export class CardEvento implements OnChanges, OnDestroy {
   }
 
   get imagemExibida(): string {
-    return this.imagemFallback || !this.dadosEvento?.imagem
-      ? '/evento1.jpg'
-      : this.dadosEvento.imagem;
+    if (this.imagemFallback) return '/nomeEvena.svg';
+    if (this.tentativaAlternativa) return this.dadosEvento?.imagemAlternativa || '/nomeEvena.svg';
+    return this.dadosEvento?.imagem || this.dadosEvento?.imagemAlternativa || '/nomeEvena.svg';
   }
 
   tratarErroImagem(): void {
-    this.imagemFallback = true;
+    if (!this.tentativaAlternativa && this.dadosEvento?.imagemAlternativa && this.dadosEvento.imagemAlternativa !== this.imagemExibida) { this.tentativaAlternativa = true; } else { this.imagemFallback = true; }
+    this.cdr.markForCheck();
   }
 
   alternarFavorito(event: MouseEvent): void {

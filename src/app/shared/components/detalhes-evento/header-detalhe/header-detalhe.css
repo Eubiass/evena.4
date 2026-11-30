@@ -38,7 +38,8 @@
   border-radius: 20px;
   border: 3px solid var(--cor-secundaria); 
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3); 
-  object-fit: cover;
+  object-fit: contain;
+  background-color: #211638;
 }
 
 .hero-text h1 {
@@ -96,9 +97,12 @@
     font-size: 2.2rem;
   }
   .hero-capa{
-    display: none;
+    display: block;
+    width: min(100%, 280px);
+    height: auto;
+    aspect-ratio: 1;
   }
   .hero-text{
-    margin-top: 350px;
+    margin-top: 0;
   }
 }

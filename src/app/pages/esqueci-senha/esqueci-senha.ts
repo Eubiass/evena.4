@@ -103,7 +103,7 @@ export class EsqueciSenha {
     }
 
     // Demonstração: o código ainda não é validado pelo backend.
-    this.etapa = 3;
+    this.etapa = 1;
 
     this.exibirMensagem(
       'Etapa demonstrativa: o código não foi validado pelo servidor.',
@@ -132,8 +132,8 @@ export class EsqueciSenha {
 
     // Demonstração: nenhuma senha é enviada ou alterada.
     this.exibirMensagem(
-      'A interface está pronta! A alteração da senha depende da integração com a API.',
-      'sucesso'
+      'Nenhuma senha foi alterada. A recuperação por e-mail ainda não está disponível.',
+      'aviso'
     );
   }
 
