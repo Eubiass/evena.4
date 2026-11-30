@@ -1,5 +1,6 @@
 
-import { Component } from '@angular/core';
+import { ChangeDetectorRef, Component, NgZone } from '@angular/core';
+import { finalize } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { OrganizerForm } from '../../shared/components/cadastroLogin/organizer-form/organizer-form';
@@ -42,7 +43,9 @@ export class Cadastro {
   constructor(
     private route: ActivatedRoute,
     private router: Router,
-    private authService: AuthService
+    private authService: AuthService,
+    private cdr: ChangeDetectorRef,
+    private zone: NgZone
   ) {
     if (this.route.snapshot.queryParamMap.get('perfil') === 'organizador') {
       this.tipoPerfil = 'organizador';
@@ -74,7 +77,7 @@ export class Cadastro {
       email: this.emailUsuario,
       senha: this.senhaUsuario,
       arroba: this.nomeUsuario.trim() ? '@'+this.nomeUsuario.trim().replace(/^@/, '') : undefined
-    }).subscribe({
+    }).pipe(finalize(() => this.finalizarCadastro('usuario'))).subscribe({
       next: () => {
         this.cadastrandoUsuario = false;
         this.router.navigate(['/perfil-usuario']);
@@ -98,7 +101,7 @@ export class Cadastro {
     this.mensagemErro = '';
     this.cadastrandoOrganizador = true;
 
-    this.authService.cadastrarOrganizador(dadosOrganizador).subscribe({
+    this.authService.cadastrarOrganizador(dadosOrganizador).pipe(finalize(() => this.finalizarCadastro('organizador'))).subscribe({
       next: () => {
         this.cadastrandoOrganizador = false;
         this.router.navigate(['/perfil-organizador']);
@@ -112,6 +115,14 @@ export class Cadastro {
           || 'Não foi possível concluir o cadastro. Tente novamente.';
         if (this.authService.perfilAtual && !this.authService.getSessao()) this.mensagemErro += ' Sua conta de usuário foi criada; acesse o perfil e use Cadastrar empresa para tentar novamente.';
       }
+    });
+  }
+
+  private finalizarCadastro(tipo: 'usuario' | 'organizador'): void {
+    this.zone.run(() => {
+      if (tipo === 'usuario') this.cadastrandoUsuario = false;
+      else this.cadastrandoOrganizador = false;
+      this.cdr.markForCheck();
     });
   }
 

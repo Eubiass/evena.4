@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { ChangeDetectorRef, Component, NgZone } from '@angular/core';
+import { finalize } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -27,7 +28,9 @@ export class Login {
   constructor(
     private route: ActivatedRoute,
     private router: Router,
-    private authService: AuthService
+    private authService: AuthService,
+    private cdr: ChangeDetectorRef,
+    private zone: NgZone
   ) {}
 
   mudarPerfil(perfil: string): void {
@@ -46,7 +49,7 @@ export class Login {
     this.carregando = true;
 
     if (this.tipoPerfil === 'usuario') {
-      this.authService.loginUsuario(this.usuario, this.senha).subscribe({
+      this.authService.loginUsuario(this.usuario, this.senha).pipe(finalize(() => this.finalizarLogin())).subscribe({
         next: () => {
           this.carregando = false;
           const destino =
@@ -68,7 +71,7 @@ export class Login {
       return;
     }
 
-    this.authService.login(this.usuario, this.senha).subscribe({
+    this.authService.login(this.usuario, this.senha).pipe(finalize(() => this.finalizarLogin())).subscribe({
       next: () => {
         this.carregando = false;
         this.router.navigate(['/perfil-organizador']);
@@ -80,6 +83,13 @@ export class Login {
           'Não foi possível entrar. Confira o e-mail e a senha do organizador.'
         );
       }
+    });
+  }
+
+  private finalizarLogin(): void {
+    this.zone.run(() => {
+      this.carregando = false;
+      this.cdr.markForCheck();
     });
   }
 
