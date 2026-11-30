@@ -264,3 +264,6 @@
 .banner-vazio p {
     font-family: var(--fonte-secundaria);
 }
+
+.banner-grande .imagem{object-fit:contain;background:#211638;}
+.banner-grande:hover .imagem{transform:none;}

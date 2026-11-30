@@ -153,3 +153,5 @@
     font-size: 18px;
   }
 }
+.imagem-container img{object-fit:contain;background:#211638;}
+.card-evento:hover .imagem-container img{transform:none;}

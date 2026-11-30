@@ -35,7 +35,7 @@
             {{ empresa?.nome }}
           </h1>
 
-          @if(empresa?.teste){<small>Organizador de teste</small>}@else if(empresa?.validada){<i class="bi bi-patch-check-fill verificado" aria-label="Empresa aprovada"></i>}@else{<small>{{empresa?.statusValidacao==='REJEITADA'?'Empresa rejeitada':empresa?.statusValidacao==='REVOGADA'?'Autorização revogada':'CNPJ pendente de validação'}}</small>}
+          @if(empresa?.validada&&!empresa?.teste){<i class="bi bi-patch-check-fill verificado" aria-label="Empresa aprovada"></i>}@else if(!empresa?.validada){<small>{{empresa?.statusValidacao==='REJEITADA'?'Empresa rejeitada':empresa?.statusValidacao==='REVOGADA'?'Autorização revogada':'CNPJ pendente de validação'}}</small>}
 
         </div>
 

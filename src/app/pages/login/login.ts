@@ -22,6 +22,7 @@ export class Login {
   usuario = '';
   senha = '';
   mostrarSenha = false;
+  lembrarLogin = false;
   carregando = false;
   mensagemErro = '';
 
@@ -52,6 +53,7 @@ export class Login {
       this.authService.loginUsuario(this.usuario, this.senha).pipe(finalize(() => this.finalizarLogin())).subscribe({
         next: () => {
           this.carregando = false;
+        this.authService.lembrarNesteDispositivo(this.lembrarLogin);
           const destino =
             this.route.snapshot.queryParamMap.get('returnUrl');
 
@@ -74,6 +76,7 @@ export class Login {
     this.authService.login(this.usuario, this.senha).pipe(finalize(() => this.finalizarLogin())).subscribe({
       next: () => {
         this.carregando = false;
+        this.authService.lembrarNesteDispositivo(this.lembrarLogin);
         this.router.navigate(['/perfil-organizador']);
       },
       error: erro => {
@@ -98,6 +101,7 @@ export class Login {
   }
 
   aposGoogle(): void {
+    this.authService.lembrarNesteDispositivo(this.lembrarLogin);
     const destino = this.authService.isAdmin ? '/admin' : this.authService.getSessao() ? '/perfil-organizador' : this.tipoPerfil === 'organizador' ? '/cadastrar-empresa' : '/perfil-usuario';
     this.router.navigateByUrl(destino);
   }

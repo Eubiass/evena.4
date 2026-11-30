@@ -169,3 +169,5 @@ button:disabled {
     padding-inline: 8px;
   }
 }
+
+.capa-perfil{background-size:contain;background-repeat:no-repeat;background-position:center;background-color:#211638;}

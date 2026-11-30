@@ -1,0 +1,4 @@
+export function normalizarArtista(v:string):string{return v.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();}
+export function distanciaArtista(a:string,b:string):number{let r=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const n=[i];for(let j=1;j<=b.length;j++)n[j]=Math.min(n[j-1]+1,r[j]+1,r[j-1]+(a[i-1]===b[j-1]?0:1));r=n;}return r[b.length];}
+export function relevanciaArtista(busca:string,nome:string):number{const q=normalizarArtista(busca),n=normalizarArtista(nome),a=q.replace(/ /g,''),b=n.replace(/ /g,'');if(a===b)return 0;if(n.startsWith(q+' ')||b.startsWith(a))return 1;if(a.length>=4&&distanciaArtista(a,b)<=1)return 1;if(n.includes(q))return 2;return 3;}
+export function pontuacaoArtista(busca:string,nome:string,notoriedade=0):number{return [100,85,65,40][relevanciaArtista(busca,nome)]+Math.min(35,7*Math.log2(1+Math.max(0,notoriedade)));}

@@ -1,3 +1,5 @@
+import { recortarImagem } from '../../utils/recorte-imagem';
+import { imagemConferida } from '../../utils/validacao-evento';
 import { Component, inject, signal, OnInit, OnDestroy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
@@ -82,11 +84,11 @@ export class EditarPerfil implements OnInit, OnDestroy {
   }
   private limparPrevia(k:'foto'|'banner'){if(this.previews[k])URL.revokeObjectURL(this.previews[k]);this.previews[k]='';}
   ngOnDestroy(){this.limparPrevia('foto');this.limparPrevia('banner');}
-  selecionar(e:Event,k:'foto'|'banner'){
-    const el=e.target as HTMLInputElement;const file=el.files?.[0];
-    this.erro.set('');this.limparPrevia(k);this.arquivos[k]=null;
-    if(file&&(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5000000)){this.erro.set('Use PNG, JPG ou WebP de até 5 MB.');el.value='';return;}
-    if(file){this.arquivos[k]=file;this.previews[k]=URL.createObjectURL(file);}
+  async selecionar(e:Event,k:'foto'|'banner'){
+    const el=e.target as HTMLInputElement;const file=el.files?.[0];el.value='';if(!file||this.ocupado())return;
+    this.ocupado.set(true);this.erro.set('');
+    try{const imagem=await recortarImagem(await imagemConferida(file),k==='foto'?'foto':'perfil');if(!imagem)return;this.limparPrevia(k);this.arquivos[k]=imagem;this.previews[k]=URL.createObjectURL(imagem);}
+    catch(e){this.erro.set(e instanceof Error?e.message:'Não foi possível editar a imagem.');}finally{this.ocupado.set(false);}
   }
   async salvar(){
     if(this.ocupado()||!this.pronto()||(this.secaoImagem&&!this.arquivos[this.secaoImagem]))return;
